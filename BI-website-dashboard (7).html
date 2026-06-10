@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B&I Website Performance — City of Stirling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Launch Beyond Limits brand kit */
+  --ink:#161616; --ink2:#2e2e2e; --paper:#faf8f2; --card:#ffffff;
+  --teal:#16a085; --teal2:#1fb89a; --amber:#f08a24; --coral:#e8467f;
+  --line:#e7e2d6; --mut:#7a756c; --good:#2f9e6f; --bad:#e8467f;
+  /* pastel chart palette from deck backgrounds */
+  --c1:#f08a24;  /* orange (hero accent) */
+  --c2:#e8467f;  /* magenta */
+  --c3:#7b78d6;  /* periwinkle */
+  --c4:#7bbf8f;  /* sage green */
+  --c5:#6fb3d6;  /* powder blue */
+  --c6:#62c4b3;  /* teal */
+  --orange:#f08a24; --magenta:#e8467f; --peri:#7b78d6; --sage:#7bbf8f;
+  --blue:#6fb3d6; --blush:#f6dde6; --tan:#efdcc4; --lilac:#e3e1f5;
+  --shadow:0 1px 2px rgba(22,22,22,.04),0 8px 30px rgba(22,22,22,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 1px 1px,rgba(22,22,22,.028) 1px,transparent 0),
+    radial-gradient(circle at 12px 12px,rgba(22,22,22,.018) 1px,transparent 0);
+  background-size:22px 22px,22px 22px;}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px 80px;position:relative}
+.spark{position:absolute;pointer-events:none;opacity:.5;z-index:0}
+.spark svg{width:100%;height:100%}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:700;letter-spacing:-.015em;margin:0}
+.mono{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+
+header{padding:24px 0 16px}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:34px 38px 30px;margin-bottom:18px;
+  background:linear-gradient(135deg,#f9e3ec 0%,#f6dde6 55%,#efe0ee 100%);border:1px solid #f0d3df}
+.hero-grid{position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background-image:linear-gradient(#e9c9d6 1px,transparent 1px),linear-gradient(90deg,#e9c9d6 1px,transparent 1px);
+  background-size:26px 26px;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 38%,transparent 72%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 38%,transparent 72%)}
+.herotext{position:relative;z-index:2;max-width:660px}
+.hero .eyebrow{color:#c0497a}
+.hero h1{font-size:clamp(30px,4.6vw,52px)}
+.hero .sub{max-width:560px}
+.heromotif{position:absolute;right:-4px;top:14px;width:330px;max-width:42%;z-index:1;pointer-events:none}
+.herolock{position:absolute;right:34px;bottom:24px;z-index:2;display:flex;align-items:center;gap:10px}
+.hero-spark{position:absolute;z-index:2;pointer-events:none}
+.hero-spark.s1{width:18px;height:18px;top:26px;right:46%}
+.hero-spark.s2{width:13px;height:13px;top:120px;right:40%}
+@media(max-width:760px){.heromotif,.herolock{display:none}.hero{padding:26px 24px}}
+/* deck quote band */
+.quoteband{position:relative;overflow:hidden;background:linear-gradient(135deg,#7b78d6,#8e8be0);
+  border-radius:22px;padding:34px 40px;margin:46px 0 10px;color:#fff}
+.quoteband .qmark{font-family:"Fraunces",serif;font-size:90px;line-height:.6;color:#62c4b3;display:block;height:42px}
+.quoteband p{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(19px,2.6vw,28px);line-height:1.28;margin:6px 0 0;max-width:780px}
+.quoteband .qattr{font-family:"Public Sans";font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#dcdaf6;margin-top:16px;font-weight:600}
+.qspark{position:absolute;pointer-events:none;opacity:.85}
+/* footer brand lockup */
+.footlock{display:flex;align-items:center;gap:10px;margin-top:6px}
+.footlock .smark{width:30px;height:30px}
+.footlock .cos{font-family:"Fraunces",serif;font-weight:700;font-size:14px;color:var(--ink);line-height:1}
+.footlock .cos small{display:block;font-size:8.5px;font-style:italic;font-weight:400;color:var(--mut)}
+.footlock .lkbar{width:1.5px;height:28px;background:var(--ink);opacity:.5}
+.footlock .lbl{font-family:"Fraunces",serif;font-weight:700;font-size:14px;line-height:.92;color:var(--ink)}
+.brandrow{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--orange);font-weight:700}
+.headwrap{display:flex;align-items:flex-start;gap:22px}
+.headrule{width:3px;align-self:stretch;background:var(--ink);border-radius:2px;margin-top:6px;min-height:90px}
+.brandlock,.herolock{display:flex;align-items:center;gap:10px}
+.cos{font-family:"Fraunces",serif;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--ink);line-height:1}
+.cos small{display:block;font-size:9px;font-style:italic;font-weight:400;letter-spacing:.02em;color:var(--mut)}
+.lkbar{width:1.5px;height:30px;background:var(--ink);opacity:.5}
+.lbl{font-family:"Fraunces",serif;font-weight:700;font-size:15px;line-height:.92;color:var(--ink)}
+.smark{width:34px;height:34px;flex:none}
+h1{font-size:clamp(30px,4.6vw,50px);line-height:.98;margin-top:8px}
+.sub{color:var(--mut);margin-top:10px;max-width:660px;font-size:14.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:13px;border:1.5px solid var(--ink);background:var(--card);
+  color:var(--ink);padding:9px 14px;border-radius:9px;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:11px;overflow:hidden;background:var(--card)}
+.seg button{font:inherit;font-weight:600;font-size:13px;border:0;background:transparent;color:var(--ink);
+  padding:9px 16px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:not(.on):hover{background:rgba(16,33,31,.07)}
+
+.periodbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;border:1.5px solid var(--orange);
+  border-radius:11px;background:#fdf0e2;padding:5px 7px}
+.periodbar .plabel{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--orange);margin:0 3px}
+.mchip{font:inherit;font-weight:600;font-size:12.5px;border:1px solid #f3cfa6;background:#fff;color:var(--ink2);
+  padding:6px 10px;border-radius:7px;cursor:pointer;transition:.12s}
+.mchip:hover{border-color:var(--orange)}
+.mchip.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+.mchip.allbtn{background:transparent;border-style:dashed;color:var(--orange);font-weight:700}
+.mchip.allbtn.on{background:var(--ink);border-color:var(--ink);color:#fff;border-style:solid}
+.pdiv{width:1px;align-self:stretch;background:#f3cfa6;margin:0 3px}
+.pagefilter{position:relative;display:inline-block}
+.pf-btn{font:inherit;font-weight:600;font-size:13px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);
+  padding:9px 13px;border-radius:11px;cursor:pointer}
+.pf-btn.active{border-color:var(--teal);background:#eaf4f1;color:var(--teal)}
+.pf-btn b{font-weight:700}
+.pf-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:330px;max-width:88vw;background:var(--card);
+  border:1.5px solid var(--ink);border-radius:13px;box-shadow:0 14px 40px rgba(16,33,31,.22);padding:12px}
+.pf-search{width:100%;font:inherit;font-size:13px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pf-search:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.pf-actions{display:flex;gap:8px;margin:9px 0}
+.pf-actions button{flex:1;font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);padding:7px;border-radius:7px;cursor:pointer}
+.pf-actions button:hover{border-color:var(--teal);color:var(--teal)}
+.pf-list{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.pf-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.pf-item:hover{background:#f3efe0}
+.pf-item input{width:15px;height:15px;accent-color:var(--teal);cursor:pointer;flex:none}
+.pf-item .pf-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-item .pf-v{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12px}
+.pf-empty{color:var(--mut);font-size:12.5px;padding:14px;text-align:center}
+.filterbanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--lilac);border:1px solid #cfccef;
+  border-radius:10px;padding:9px 14px;margin:0 0 6px;font-size:13px;color:var(--ink2)}
+.filterbanner b{color:var(--peri)}
+.filterbanner .clearlink{margin-left:auto;font-weight:700;color:var(--peri);cursor:pointer;border:0;background:none;font:inherit}
+
+.note{display:flex;gap:12px;background:#fff7e8;border:1px solid #efd9a8;border-left:4px solid var(--amber);
+  border-radius:10px;padding:13px 16px;margin:22px 0 4px;font-size:13.5px;color:#5b4a25}
+.note b{color:#7a5a18}
+.flagdetails{margin:30px 0 0;border:1px solid #f0c4b5;border-radius:14px;background:#fdeee9;overflow:hidden}
+.flagsummary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:15px 20px;
+  font-size:14px;font-weight:700;color:var(--bad);user-select:none}
+.flagsummary::-webkit-details-marker{display:none}
+.flagsummary .fs-left{display:flex;align-items:center;gap:8px}
+.flagsummary .fs-count{color:#b3603f;font-weight:700}
+.flagsummary .fs-hint{margin-left:auto;font-family:"Public Sans";font-size:12px;font-weight:500;color:#9c6b56;text-transform:none;letter-spacing:0}
+.flagsummary .fs-chev{color:var(--bad);transition:transform .2s;font-size:12px}
+.flagdetails[open] .fs-chev{transform:rotate(180deg)}
+.flagdetails[open] .fs-hint{display:none}
+.flagbox{padding:2px 20px 18px;color:#6b3320}
+.flagbox h3{font-family:"Public Sans";font-size:14px;font-weight:700;color:var(--bad);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.flagbox ul{margin:0;padding-left:18px}
+.flagbox li{margin:7px 0}
+.flagbox b{color:#4a2014}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:26px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--accent,var(--orange))}
+.kpi .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.kpi .val{font-family:"Fraunces",serif;font-size:32px;font-weight:700;margin-top:8px;line-height:1}
+.kpi .meta{font-size:12px;color:var(--mut);margin-top:7px}
+
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:1.5fr 1fr}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:4px;flex-wrap:wrap}
+.phead h2{font-size:20px}
+.phead .hint{color:var(--mut);font-size:12.5px}
+.section-tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:700;margin:46px 0 16px;display:flex;align-items:center;gap:12px}
+.section-tag::before{content:"";width:14px;height:14px;flex:none;background:var(--orange);border-radius:3px;transform:rotate(45deg)}
+.section-tag::after{content:"";flex:1;height:1.5px;background:var(--line)}
+.empty-note{color:var(--mut);font-size:13px;padding:20px;text-align:center;background:#f3efe0;border-radius:10px;margin-top:12px}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--mut);
+  padding:6px 11px;border-radius:20px;cursor:pointer}
+.chip.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+.bars{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:12px;font-size:13px}
+.bar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}
+.bar .track{background:#ece5d4;border-radius:6px;height:22px;position:relative;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--orange),#f7a84e);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.bar .v{text-align:right;font-weight:600}
+.bar:hover .fill{filter:brightness(1.08)}
+
+.donutwrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.leg{display:flex;flex-direction:column;gap:9px;flex:1;min-width:200px}
+.legrow{display:flex;align-items:center;gap:10px;font-size:13px}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.legrow .ln{flex:1}.legrow .lv{font-weight:700}.legrow .lp{color:var(--mut);width:48px;text-align:right}
+
+.scatter{position:relative;margin-top:8px}
+svg{display:block;max-width:100%}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 11px;border-radius:8px;
+  font-size:12px;line-height:1.4;opacity:0;transition:opacity .12s;z-index:50;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip b{color:#ffd79a}
+
+.div-row{display:grid;grid-template-columns:180px 1fr 70px;align-items:center;gap:10px;font-size:13px;margin-bottom:7px}
+.div-track{position:relative;height:20px}
+.div-mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut);opacity:.4}
+.div-fill{position:absolute;top:1px;height:18px;border-radius:5px}
+.div-row .dv{text-align:right;font-weight:700}
+
+.tablebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.search{flex:1;min-width:200px;font:inherit;font-size:13.5px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.search:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+select.filter{font:inherit;font-size:13px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:right;padding:9px 10px;border-bottom:2px solid var(--ink);font-size:11px;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink2);cursor:pointer;user-select:none;white-space:nowrap}
+thead th:first-child,tbody td:first-child{text-align:left}
+thead th.sorted{color:var(--teal)}
+thead th .ar{font-size:9px;opacity:.6}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#f3efe0}
+.pname{font-weight:600;max-width:300px}
+.pname small{display:block;color:var(--mut);font-weight:400;font-size:11px;font-family:"IBM Plex Mono",monospace;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+.tagcat{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;color:#fff}
+.hubbadge{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;
+  background:#f0ede4;border:1px solid var(--line);color:#9a9384;vertical-align:middle;margin-left:5px;letter-spacing:.02em;white-space:nowrap}
+.bar.is-hub .fill{opacity:.5}
+.bar.is-hub .nm{color:#9a9384}
+.taskbtn{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--ink2);background:var(--card);
+  color:var(--ink2);padding:8px 13px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.taskbtn:hover,.taskbtn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.icard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent,var(--teal));
+  border-radius:12px;padding:16px 18px}
+.icard h3{font-size:15.5px;font-family:"Public Sans";font-weight:700;margin-bottom:5px;display:flex;gap:8px;align-items:center}
+.icard p{margin:0;font-size:13.5px;color:#33403c}
+.icard .em{font-weight:700;color:var(--ink)}
+
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px;line-height:1.7}
+footer b{color:var(--ink2)}
+
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}.ins{grid-template-columns:1fr}
+  .bar{grid-template-columns:130px 1fr 60px}.div-row{grid-template-columns:120px 1fr 60px}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.tools .btn,.pagefilter{display:none}.panel,.kpi,.icard{box-shadow:none}.note,.flagdetails{break-inside:avoid}.flagdetails .fs-chev,.flagsummary .fs-hint{display:none}.flagbox{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-spark s1"><svg viewBox="0 0 24 24"><path d="M12 0 C12 7 7 12 0 12 C7 12 12 17 12 24 C12 17 17 12 24 12 C17 12 12 7 12 0Z" fill="#fff"/></svg></div>
+    <div class="hero-spark s2"><svg viewBox="0 0 24 24"><path d="M12 0 C12 7 7 12 0 12 C7 12 12 17 12 24 C12 17 17 12 24 12 C17 12 12 7 12 0Z" fill="#fff"/></svg></div>
+    <div class="herotext">
+      <div class="eyebrow">City of Stirling · Business &amp; Investment</div>
+      <div class="headwrap">
+        <div class="headrule"></div>
+        <div>
+          <h1>Website Performance<br>Dashboard</h1>
+          <p class="sub">Page-level engagement across the <b>/business-and-investment</b> section, Dec 2025 – May 2026. Filter to any set of pages, then slice by metric and category. Audience view covers channels, browsers and locations.</p>
+        </div>
+      </div>
+    </div>
+    <svg class="heromotif" viewBox="0 0 320 240" aria-hidden="true">
+      <circle cx="205" cy="95" r="78" fill="#f6c645"/>
+      <g stroke="#e9b424" stroke-width="1" opacity=".5">
+        <line x1="135" y1="60" x2="275" y2="60"/><line x1="135" y1="95" x2="275" y2="95"/><line x1="135" y1="130" x2="275" y2="130"/>
+        <line x1="170" y1="25" x2="170" y2="165"/><line x1="205" y1="25" x2="205" y2="165"/><line x1="240" y1="25" x2="240" y2="165"/>
+      </g>
+      <rect x="120" y="170" width="34" height="50" rx="3" fill="#f08a24"/>
+      <rect x="166" y="140" width="34" height="80" rx="3" fill="#f08a24"/>
+      <rect x="212" y="105" width="34" height="115" rx="3" fill="#f08a24"/>
+      <rect x="258" y="60" width="34" height="160" rx="3" fill="#f08a24"/>
+      <path d="M110 175 C150 150 175 120 215 80 L300 30" fill="none" stroke="#161616" stroke-width="6" stroke-linecap="round"/>
+      <path d="M300 30 L278 36 M300 30 L294 52" stroke="#161616" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M96 196 C104 188 104 178 100 170" stroke="#e8467f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M104 206 C114 196 114 184 108 176" stroke="#e8467f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="herolock"><div class="cos">City of Stirling<small>City of Choice</small></div>
+      <div class="lkbar"></div>
+      <div class="lbl">Launch<br>Beyond<br>Limits.</div>
+    </div>
+  </div>
+  <div class="brandrow">
+    <div class="tools">
+      <div class="periodbar" id="periodbar"><span class="plabel">Period</span></div>
+      <button class="taskbtn" id="taskBtn">Task pages only</button>
+      <div class="pagefilter" id="pagefilter">
+        <button class="pf-btn" id="pfBtn">Pages: <b id="pfCount">All</b> &#9662;</button>
+        <div class="pf-pop" id="pfPop" style="display:none">
+          <input class="pf-search" id="pfSearch" placeholder="Search pages...">
+          <div class="pf-actions"><button id="pfAll">Select all</button><button id="pfClear">Clear</button></div>
+          <div class="pf-list" id="pfList"></div>
+        </div>
+      </div>
+      <div class="seg" id="viewseg">
+        <button data-v="pages" class="on">Pages</button>
+        <button data-v="audience">Audience</button>
+      </div>
+      <button class="btn" onclick="window.print()">⤓ Print / PDF</button>
+      <button class="btn" id="csvbtn">⤓ Export CSV</button>
+    </div>
+  </div>
+  <div class="note">
+    <span>ℹ️</span>
+    <div id="periodNote"></div>
+  </div>
+</header>
+
+<div id="reportBody">
+<div class="filterbanner" id="filterBanner" style="display:none"></div>
+<div class="kpis" id="kpis"></div>
+
+<!-- TREND -->
+<div id="trendWrap">
+  <div class="section-tag">Month-by-month trend · Dec 2025 – May 2026</div>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="phead"><h2 id="trendTitle">Total views by month</h2>
+        <div class="chips" id="trendChips">
+          <button class="chip on" data-t="views">Views</button>
+          <button class="chip" data-t="active">Active users</button>
+          <button class="chip" data-t="newUsers">New users</button>
+          <button class="chip" data-t="engT">Engagement time</button>
+        </div>
+      </div>
+      <div class="scatter"><svg id="trendChart" width="700" height="300" viewBox="0 0 700 300"></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><h2>Top pages over time</h2><span class="hint">views by month</span></div>
+      <div class="scatter"><svg id="pageTrendChart" width="420" height="300" viewBox="0 0 420 300"></svg></div>
+      <div class="leg" id="pageTrendLeg" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGES VIEW -->
+<div id="pagesView">
+  <div class="section-tag">Top pages &amp; categories</div>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="phead">
+        <h2>Top pages</h2>
+        <div class="chips" id="metricChips">
+          <button class="chip on" data-m="views">Views</button>
+          <button class="chip" data-m="active">Active users</button>
+          <button class="chip" data-m="engT">Engagement time</button>
+          <button class="chip" data-m="newUsers">New users</button>
+          <button class="chip" data-m="vpa">Views / user</button>
+        </div>
+      </div>
+      <div class="phead"><span class="hint" id="barHint"></span></div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><h2>By category</h2><span class="hint">share of views</span></div>
+      <div class="donutwrap">
+        <svg id="donut" width="180" height="180" viewBox="0 0 180 180"></svg>
+        <div class="leg" id="donutLeg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tag">Engagement quality &amp; optimisation priority</div>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="phead"><h2>Priority matrix</h2><span class="hint">traffic × engagement time · bubble = active users</span></div>
+      <div class="scatter"><svg id="scatter" width="700" height="360" viewBox="0 0 700 360"></svg></div>
+      <p class="hint" style="margin-top:8px">Top-right = high traffic <b>and</b> long engagement → strongest candidates for content review &amp; conversion optimisation.</p>
+    </div>
+    <div class="panel">
+      <div class="phead"><h2>New vs returning visitors</h2><span class="hint">new-user share per page</span></div>
+      <div id="diverge" style="margin-top:14px"></div>
+      <p class="hint" style="margin-top:6px">High new-user share = discovery pages (often from search); low = pages people return to deliberately.</p>
+    </div>
+  </div>
+
+  <div class="section-tag">Full page table — slice &amp; dice</div>
+  <div class="panel">
+    <div class="tablebar">
+      <input class="search" id="search" placeholder="🔍 Search a page or URL…">
+      <select class="filter" id="catFilter"><option value="">All categories</option></select>
+      <span class="hint" id="tableCount"></span>
+    </div>
+    <p class="hint" id="tableNote" style="margin:-4px 0 10px"></p>
+    <div style="overflow-x:auto"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<!-- AUDIENCE VIEW -->
+<div id="audienceView" style="display:none">
+  <div class="section-tag">Acquisition channels</div>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="phead"><h2>Views by channel</h2><span class="hint">session medium</span></div>
+      <div class="bars" id="chBars"></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><h2>Channel mix</h2><span class="hint">share of views</span></div>
+      <div class="donutwrap">
+        <svg id="chDonut" width="180" height="180" viewBox="0 0 180 180"></svg>
+        <div class="leg" id="chLeg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tag">Geography &amp; technology</div>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="phead"><h2>Top locations by views</h2><span class="hint">where the audience is</span></div>
+      <div class="bars" id="geoBars"></div>
+      <p class="hint" style="margin-top:8px">Perth dominates as expected. Flagged rows (0s engagement, data-centre cities) likely reflect bot/crawler traffic — see the data-quality note above.</p>
+    </div>
+    <div class="panel">
+      <div class="phead"><h2>Browsers</h2><span class="hint">share of active users</span></div>
+      <div class="donutwrap">
+        <svg id="brDonut" width="180" height="180" viewBox="0 0 180 180"></svg>
+        <div class="leg" id="brLeg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tag">Channel detail — slice &amp; dice</div>
+  <div class="panel"><div style="overflow-x:auto"><table id="chTbl"><thead></thead><tbody></tbody></table></div></div>
+</div>
+
+<div class="section-tag">Insights &amp; recommended actions</div>
+<div class="ins" id="insights"></div>
+
+<details class="flagdetails" id="flagDetails">
+  <summary class="flagsummary"><span class="fs-left">⚠ Data-quality flags <span class="fs-count" id="flagCount"></span></span><span class="fs-hint">verify in GA4 before reporting · click to expand</span><span class="fs-chev">&#9662;</span></summary>
+  <div class="flagbox" id="flagBox"></div>
+</details>
+</div>
+
+<div class="quoteband">
+  <div class="qspark" style="top:18px;right:40px;width:22px;height:22px"><svg viewBox="0 0 24 24"><path d="M12 0 C12 7 7 12 0 12 C7 12 12 17 12 24 C12 17 17 12 24 12 C17 12 12 7 12 0Z" fill="#fff"/></svg></div>
+  <div class="qspark" style="bottom:26px;right:90px;width:14px;height:14px"><svg viewBox="0 0 24 24"><path d="M12 0 C12 7 7 12 0 12 C7 12 12 17 12 24 C12 17 17 12 24 12 C17 12 12 7 12 0Z" fill="#fff"/></svg></div>
+  <span class="qmark">&ldquo;</span>
+  <p>Built for scale and success, the City of Stirling empowers your investment to reach higher and achieve more.</p>
+  <div class="qattr">City of Stirling · Launch Beyond Limits</div>
+</div>
+
+<footer>
+  <p><b>Source:</b> GA4 export "B&amp;I page stats Dec25–May26" (City of Stirling — Prod stirling.wa.gov.au GA4), period <b>1 Dec 2025 – 31 May 2026</b>, for <b>/business-and-investment</b>. This export provides Views, Active users, New users and Average engagement time per active user — it does <b>not</b> include sessions, engagement rate, or a month dimension, so this dashboard reports those metrics and is a single-period view (no month filter or trend lines). Duplicate and CMS-wrapper URLs have been consolidated to canonical pages; ~43 views across 19 micro-pages (&lt;5 views) are excluded from the table. Returning users = Active − New. Always validate flagged anomalies in GA4 before reporting.</p>
+  <p style="margin-top:10px;color:#9a9384">Prepared for the Economic Development Team · City Future · City of Stirling</p>
+  <div class="footlock"><div class="cos">City of Stirling<small>City of Choice</small></div>
+    <div class="lkbar"></div>
+    <div class="lbl">Launch Beyond Limits.</div>
+  </div>
+</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"pages": [{"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 2527, "active": 1752, "newUsers": 594, "returning": 1158, "retPct": 66.1, "engT": 48, "vpa": 1.44, "newPct": 33.9, "events": 7934, "keyEvents": 20, "sessions": 2317, "engRate": 61.0, "pageType": "Task"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 1744, "active": 1298, "newUsers": 502, "returning": 796, "retPct": 61.3, "engT": 38, "vpa": 1.34, "newPct": 38.7, "events": 6310, "keyEvents": 7, "sessions": 1681, "engRate": 65.8, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 1192, "active": 871, "newUsers": 154, "returning": 717, "retPct": 82.3, "engT": 31, "vpa": 1.37, "newPct": 17.7, "events": 3463, "keyEvents": 8, "sessions": 977, "engRate": 79.0, "pageType": "Hub"}, {"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 1014, "active": 838, "newUsers": 143, "returning": 695, "retPct": 82.9, "engT": 19, "vpa": 1.21, "newPct": 17.1, "events": 2827, "keyEvents": 12, "sessions": 926, "engRate": 78.6, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 1002, "active": 796, "newUsers": 255, "returning": 541, "retPct": 68.0, "engT": 21, "vpa": 1.26, "newPct": 32.0, "events": 2884, "keyEvents": 6, "sessions": 876, "engRate": 61.9, "pageType": "Hub"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 916, "active": 700, "newUsers": 146, "returning": 554, "retPct": 79.1, "engT": 44, "vpa": 1.31, "newPct": 20.9, "events": 2762, "keyEvents": 27, "sessions": 862, "engRate": 75.3, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 848, "active": 661, "newUsers": 200, "returning": 461, "retPct": 69.7, "engT": 33, "vpa": 1.28, "newPct": 30.3, "events": 2526, "keyEvents": 13, "sessions": 809, "engRate": 63.9, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 501, "active": 400, "newUsers": 69, "returning": 331, "retPct": 82.8, "engT": 28, "vpa": 1.25, "newPct": 17.2, "events": 1513, "keyEvents": 3, "sessions": 494, "engRate": 73.7, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 500, "active": 426, "newUsers": 93, "returning": 333, "retPct": 78.2, "engT": 33, "vpa": 1.17, "newPct": 21.8, "events": 1549, "keyEvents": 5, "sessions": 503, "engRate": 72.0, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 499, "active": 383, "newUsers": 58, "returning": 325, "retPct": 84.9, "engT": 54, "vpa": 1.3, "newPct": 15.1, "events": 1467, "keyEvents": 13, "sessions": 475, "engRate": 75.4, "pageType": "Task"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 487, "active": 380, "newUsers": 110, "returning": 270, "retPct": 71.1, "engT": 23, "vpa": 1.28, "newPct": 28.9, "events": 1439, "keyEvents": 0, "sessions": 438, "engRate": 64.6, "pageType": "Hub"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 309, "active": 280, "newUsers": 78, "returning": 202, "retPct": 72.1, "engT": 29, "vpa": 1.1, "newPct": 27.9, "events": 953, "keyEvents": 1, "sessions": 333, "engRate": 63.4, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 207, "active": 222, "newUsers": 34, "returning": 188, "retPct": 84.7, "engT": 36, "vpa": 0.93, "newPct": 15.3, "events": 610, "keyEvents": 1, "sessions": 238, "engRate": 71.8, "pageType": "Task"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 195, "active": 244, "newUsers": 74, "returning": 170, "retPct": 69.7, "engT": 17, "vpa": 0.8, "newPct": 30.3, "events": 617, "keyEvents": 6, "sessions": 260, "engRate": 42.3, "pageType": "Task"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 179, "active": 143, "newUsers": 45, "returning": 98, "retPct": 68.5, "engT": 23, "vpa": 1.25, "newPct": 31.5, "events": 533, "keyEvents": 0, "sessions": 181, "engRate": 61.3, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 160, "active": 183, "newUsers": 66, "returning": 117, "retPct": 63.9, "engT": 21, "vpa": 0.87, "newPct": 36.1, "events": 469, "keyEvents": 2, "sessions": 196, "engRate": 47.4, "pageType": "Hub"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 152, "active": 142, "newUsers": 22, "returning": 120, "retPct": 84.5, "engT": 24, "vpa": 1.07, "newPct": 15.5, "events": 442, "keyEvents": 0, "sessions": 160, "engRate": 72.5, "pageType": "Task"}, {"name": "Our leading sectors", "path": "/business-and-investment/invest-in-stirling/our-leading-sectors", "cat": "Invest in Stirling", "views": 133, "active": 94, "newUsers": 18, "returning": 76, "retPct": 80.9, "engT": 59, "vpa": 1.41, "newPct": 19.1, "events": 368, "keyEvents": 0, "sessions": 114, "engRate": 78.9, "pageType": "Task"}, {"name": "Business and investment concierge", "path": "/business-and-investment/business-support-guide/business-and-investment-concierge", "cat": "Business Support", "views": 98, "active": 85, "newUsers": 16, "returning": 69, "retPct": 81.2, "engT": 32, "vpa": 1.15, "newPct": 18.8, "events": 276, "keyEvents": 5, "sessions": 108, "engRate": 75.9, "pageType": "Hub"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 96, "active": 78, "newUsers": 12, "returning": 66, "retPct": 84.6, "engT": 35, "vpa": 1.23, "newPct": 15.4, "events": 244, "keyEvents": 0, "sessions": 90, "engRate": 81.1, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 24, "active": 21, "newUsers": 14, "returning": 7, "retPct": 33.3, "engT": 9, "vpa": 1.14, "newPct": 66.7, "events": 87, "keyEvents": 0, "sessions": 23, "engRate": 52.2, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 16, "active": 17, "newUsers": 16, "returning": 1, "retPct": 5.9, "engT": 4, "vpa": 0.94, "newPct": 94.1, "events": 64, "keyEvents": 0, "sessions": 17, "engRate": 29.4, "pageType": "Task"}, {"name": "Economic strategies and initiatives", "path": "/business-and-investment/investing-in-stirling/economic-strategies-and-initiatives", "cat": "Top-level / Landing", "views": 5, "active": 5, "newUsers": 5, "returning": 0, "retPct": 0.0, "engT": 1, "vpa": 1.0, "newPct": 100.0, "events": 18, "keyEvents": 0, "sessions": 5, "engRate": 0.0, "pageType": "Task"}], "totals": {"views": 12804, "active": 10019, "newUsers": 2724, "returning": 7295, "newPct": 27.2, "retPct": 72.8, "engT": 34, "vpa": 1.28, "events": 39355, "keyEvents": 129, "sessions": 12083, "engRate": 67.6}, "channels": [{"name": "Organic Search", "views": 6376, "active": 3595, "newUsers": 891, "share": 53.9}, {"name": "Direct / None", "views": 3055, "active": 2197, "newUsers": 1533, "share": 25.8}, {"name": "Referral", "views": 1946, "active": 707, "newUsers": 125, "share": 16.5}, {"name": "Email", "views": 343, "active": 218, "newUsers": 39, "share": 2.9}, {"name": "Unassigned", "views": 53, "active": 735, "newUsers": 14, "share": 0.4}, {"name": "Web", "views": 35, "active": 30, "newUsers": 0, "share": 0.3}, {"name": "Paid", "views": 8, "active": 8, "newUsers": 0, "share": 0.1}, {"name": "Digiscreen", "views": 3, "active": 1, "newUsers": 0, "share": 0.0}, {"name": "esignature", "views": 3, "active": 1, "newUsers": 0, "share": 0.0}, {"name": "flyer", "views": 2, "active": 1, "newUsers": 0, "share": 0.0}, {"name": "QR", "views": 1, "active": 1, "newUsers": 0, "share": 0.0}, {"name": "paid_social", "views": 1, "active": 1, "newUsers": 0, "share": 0.0}], "browsers": [{"name": "Chrome", "active": 4902, "share": 68.1}, {"name": "Safari", "active": 1133, "share": 15.7}, {"name": "Edge", "active": 957, "share": 13.3}, {"name": "Firefox", "active": 79, "share": 1.1}, {"name": "Samsung Internet", "active": 74, "share": 1.0}, {"name": "Safari (in-app)", "active": 32, "share": 0.4}, {"name": "Android Webview", "active": 13, "share": 0.2}, {"name": "Opera", "active": 5, "share": 0.1}, {"name": "Mozilla Compatible Agent", "active": 2, "share": 0.0}, {"name": "Android Runtime", "active": 1, "share": 0.0}], "geography": [{"city": "Perth", "views": 8855, "active": 4274, "engT": 47, "share": 74.9}, {"city": "The Dalles", "views": 774, "active": 774, "engT": 0, "share": 6.5}, {"city": "Stockholm", "views": 545, "active": 389, "engT": 0, "share": 4.6}, {"city": "Sydney", "views": 303, "active": 158, "engT": 30, "share": 2.6}, {"city": "Unknown", "views": 206, "active": 168, "engT": 11, "share": 1.7}, {"city": "Melbourne", "views": 162, "active": 126, "engT": 45, "share": 1.4}, {"city": "Brisbane", "views": 74, "active": 54, "engT": 28, "share": 0.6}, {"city": "Alta", "views": 37, "active": 27, "engT": 0, "share": 0.3}, {"city": "Mumbai", "views": 36, "active": 17, "engT": 90, "share": 0.3}, {"city": "Adelaide", "views": 36, "active": 28, "engT": 36, "share": 0.3}, {"city": "Ashburn", "views": 34, "active": 34, "engT": 4, "share": 0.3}, {"city": "Geraldton", "views": 33, "active": 32, "engT": 13, "share": 0.3}, {"city": "7813", "views": 24, "active": 7, "engT": 77, "share": 0.2}, {"city": "Ellenbrook", "views": 20, "active": 15, "engT": 105, "share": 0.2}, {"city": "Busselton", "views": 19, "active": 20, "engT": 23, "share": 0.2}, {"city": "New York", "views": 18, "active": 9, "engT": 35, "share": 0.2}, {"city": "Canberra", "views": 17, "active": 11, "engT": 16, "share": 0.1}, {"city": "Forbes", "views": 15, "active": 9, "engT": 45, "share": 0.1}, {"city": "Hobart", "views": 15, "active": 12, "engT": 22, "share": 0.1}, {"city": "Newcastle", "views": 14, "active": 9, "engT": 44, "share": 0.1}, {"city": "Gawler", "views": 13, "active": 6, "engT": 36, "share": 0.1}, {"city": "Kalgoorlie - Boulder", "views": 12, "active": 12, "engT": 30, "share": 0.1}, {"city": "Singapore", "views": 12, "active": 16, "engT": 32, "share": 0.1}, {"city": "Mandurah", "views": 12, "active": 10, "engT": 23, "share": 0.1}, {"city": "Auckland", "views": 11, "active": 7, "engT": 91, "share": 0.1}], "monthly": {"Dec": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 105, "active": 100, "newUsers": 30, "returning": 70, "retPct": 70.0, "engT": 12, "vpa": 1.05, "newPct": 30.0, "events": 297, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 104, "active": 102, "newUsers": 35, "returning": 67, "retPct": 65.7, "engT": 13, "vpa": 1.02, "newPct": 34.3, "events": 297, "keyEvents": 0, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 70, "active": 63, "newUsers": 16, "returning": 47, "retPct": 74.6, "engT": 22, "vpa": 1.11, "newPct": 25.4, "events": 218, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 2, "active": 2, "newUsers": 2, "returning": 0, "retPct": 0.0, "engT": 0, "vpa": 1.0, "newPct": 100.0, "events": 7, "keyEvents": 0, "pageType": "Task"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 49, "active": 48, "newUsers": 13, "returning": 35, "retPct": 72.9, "engT": 29, "vpa": 1.02, "newPct": 27.1, "events": 135, "keyEvents": 0, "pageType": "Hub"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 46, "active": 35, "newUsers": 14, "returning": 21, "retPct": 60.0, "engT": 33, "vpa": 1.31, "newPct": 40.0, "events": 141, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 11, "active": 9, "newUsers": 3, "returning": 6, "retPct": 66.7, "engT": 12, "vpa": 1.22, "newPct": 33.3, "events": 29, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 49, "active": 48, "newUsers": 17, "returning": 31, "retPct": 64.6, "engT": 20, "vpa": 1.02, "newPct": 35.4, "events": 137, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 15, "active": 17, "newUsers": 4, "returning": 13, "retPct": 76.5, "engT": 23, "vpa": 0.88, "newPct": 23.5, "events": 42, "keyEvents": 0, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 50, "active": 44, "newUsers": 15, "returning": 29, "retPct": 65.9, "engT": 13, "vpa": 1.14, "newPct": 34.1, "events": 148, "keyEvents": 0, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 1, "active": 1, "newUsers": 1, "returning": 0, "retPct": 0.0, "engT": 2, "vpa": 1.0, "newPct": 100.0, "events": 4, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies and initiatives", "path": "/business-and-investment/investing-in-stirling/economic-strategies-and-initiatives", "cat": "Top-level / Landing", "views": 4, "active": 4, "newUsers": 4, "returning": 0, "retPct": 0.0, "engT": 1, "vpa": 1.0, "newPct": 100.0, "events": 15, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 103, "active": 94, "newUsers": 22, "returning": 72, "retPct": 76.6, "engT": 27, "vpa": 1.1, "newPct": 23.4, "events": 318, "keyEvents": 2, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 56, "active": 47, "newUsers": 12, "returning": 35, "retPct": 74.5, "engT": 29, "vpa": 1.19, "newPct": 25.5, "events": 159, "keyEvents": 0, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 217, "active": 166, "newUsers": 71, "returning": 95, "retPct": 57.2, "engT": 31, "vpa": 1.31, "newPct": 42.8, "events": 725, "keyEvents": 1, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 35, "active": 29, "newUsers": 8, "returning": 21, "retPct": 72.4, "engT": 46, "vpa": 1.21, "newPct": 27.6, "events": 103, "keyEvents": 0, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 24, "active": 26, "newUsers": 4, "returning": 22, "retPct": 84.6, "engT": 40, "vpa": 0.92, "newPct": 15.4, "events": 66, "keyEvents": 0, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 351, "active": 257, "newUsers": 96, "returning": 161, "retPct": 62.6, "engT": 45, "vpa": 1.37, "newPct": 37.4, "events": 1106, "keyEvents": 0, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 132, "active": 96, "newUsers": 19, "returning": 77, "retPct": 80.2, "engT": 49, "vpa": 1.38, "newPct": 19.8, "events": 405, "keyEvents": 3, "pageType": "Task"}], "Jan": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 213, "active": 170, "newUsers": 27, "returning": 143, "retPct": 84.1, "engT": 22, "vpa": 1.25, "newPct": 15.9, "events": 599, "keyEvents": 6, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 212, "active": 143, "newUsers": 45, "returning": 98, "retPct": 68.5, "engT": 25, "vpa": 1.48, "newPct": 31.5, "events": 610, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 112, "active": 88, "newUsers": 21, "returning": 67, "retPct": 76.1, "engT": 36, "vpa": 1.27, "newPct": 23.9, "events": 344, "keyEvents": 1, "pageType": "Task"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 13, "active": 13, "newUsers": 2, "returning": 11, "retPct": 84.6, "engT": 26, "vpa": 1.0, "newPct": 15.4, "events": 33, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 4, "active": 4, "newUsers": 4, "returning": 0, "retPct": 0.0, "engT": 0, "vpa": 1.0, "newPct": 100.0, "events": 12, "keyEvents": 0, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 34, "active": 34, "newUsers": 13, "returning": 21, "retPct": 61.8, "engT": 43, "vpa": 1.0, "newPct": 38.2, "events": 98, "keyEvents": 1, "pageType": "Hub"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 98, "active": 75, "newUsers": 22, "returning": 53, "retPct": 70.7, "engT": 22, "vpa": 1.31, "newPct": 29.3, "events": 278, "keyEvents": 0, "pageType": "Hub"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 45, "active": 40, "newUsers": 8, "returning": 32, "retPct": 80.0, "engT": 13, "vpa": 1.12, "newPct": 20.0, "events": 134, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 14, "active": 15, "newUsers": 4, "returning": 11, "retPct": 73.3, "engT": 4, "vpa": 0.93, "newPct": 26.7, "events": 34, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 107, "active": 84, "newUsers": 23, "returning": 61, "retPct": 72.6, "engT": 27, "vpa": 1.27, "newPct": 27.4, "events": 301, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 34, "active": 40, "newUsers": 10, "returning": 30, "retPct": 75.0, "engT": 20, "vpa": 0.85, "newPct": 25.0, "events": 110, "keyEvents": 2, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 58, "active": 55, "newUsers": 14, "returning": 41, "retPct": 74.5, "engT": 23, "vpa": 1.05, "newPct": 25.5, "events": 176, "keyEvents": 1, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 4, "active": 3, "newUsers": 0, "returning": 3, "retPct": 100.0, "engT": 15, "vpa": 1.33, "newPct": 0.0, "events": 12, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies and initiatives", "path": "/business-and-investment/investing-in-stirling/economic-strategies-and-initiatives", "cat": "Top-level / Landing", "views": 1, "active": 1, "newUsers": 1, "returning": 0, "retPct": 0.0, "engT": 0, "vpa": 1.0, "newPct": 100.0, "events": 3, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 219, "active": 168, "newUsers": 23, "returning": 145, "retPct": 86.3, "engT": 42, "vpa": 1.3, "newPct": 13.7, "events": 636, "keyEvents": 0, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 64, "active": 54, "newUsers": 2, "returning": 52, "retPct": 96.3, "engT": 19, "vpa": 1.19, "newPct": 3.7, "events": 181, "keyEvents": 0, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 237, "active": 174, "newUsers": 80, "returning": 94, "retPct": 54.0, "engT": 34, "vpa": 1.36, "newPct": 46.0, "events": 906, "keyEvents": 0, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 74, "active": 49, "newUsers": 3, "returning": 46, "retPct": 93.9, "engT": 60, "vpa": 1.51, "newPct": 6.1, "events": 208, "keyEvents": 1, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 24, "active": 28, "newUsers": 4, "returning": 24, "retPct": 85.7, "engT": 18, "vpa": 0.86, "newPct": 14.3, "events": 67, "keyEvents": 0, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 390, "active": 293, "newUsers": 90, "returning": 203, "retPct": 69.3, "engT": 42, "vpa": 1.33, "newPct": 30.7, "events": 1188, "keyEvents": 3, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 169, "active": 136, "newUsers": 31, "returning": 105, "retPct": 77.2, "engT": 55, "vpa": 1.24, "newPct": 22.8, "events": 506, "keyEvents": 3, "pageType": "Task"}], "Feb": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 161, "active": 149, "newUsers": 30, "returning": 119, "retPct": 79.9, "engT": 14, "vpa": 1.08, "newPct": 20.1, "events": 444, "keyEvents": 0, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 197, "active": 164, "newUsers": 67, "returning": 97, "retPct": 59.1, "engT": 14, "vpa": 1.2, "newPct": 40.9, "events": 582, "keyEvents": 0, "pageType": "Hub"}, {"name": "Business and investment concierge", "path": "/business-and-investment/business-support-guide/business-and-investment-concierge", "cat": "Business Support", "views": 6, "active": 4, "newUsers": 2, "returning": 2, "retPct": 50.0, "engT": 119, "vpa": 1.5, "newPct": 50.0, "events": 17, "keyEvents": 0, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 90, "active": 76, "newUsers": 18, "returning": 58, "retPct": 76.3, "engT": 49, "vpa": 1.18, "newPct": 23.7, "events": 300, "keyEvents": 1, "pageType": "Task"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 19, "active": 16, "newUsers": 3, "returning": 13, "retPct": 81.2, "engT": 27, "vpa": 1.19, "newPct": 18.8, "events": 48, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 4, "active": 4, "newUsers": 4, "returning": 0, "retPct": 0.0, "engT": 1, "vpa": 1.0, "newPct": 100.0, "events": 16, "keyEvents": 0, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 42, "active": 47, "newUsers": 22, "returning": 25, "retPct": 53.2, "engT": 12, "vpa": 0.89, "newPct": 46.8, "events": 125, "keyEvents": 0, "pageType": "Hub"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 88, "active": 64, "newUsers": 20, "returning": 44, "retPct": 68.8, "engT": 24, "vpa": 1.38, "newPct": 31.2, "events": 266, "keyEvents": 0, "pageType": "Hub"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 78, "active": 59, "newUsers": 19, "returning": 40, "retPct": 67.8, "engT": 25, "vpa": 1.32, "newPct": 32.2, "events": 223, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 34, "active": 28, "newUsers": 3, "returning": 25, "retPct": 89.3, "engT": 32, "vpa": 1.21, "newPct": 10.7, "events": 100, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 115, "active": 93, "newUsers": 26, "returning": 67, "retPct": 72.0, "engT": 23, "vpa": 1.24, "newPct": 28.0, "events": 325, "keyEvents": 0, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 36, "active": 49, "newUsers": 20, "returning": 29, "retPct": 59.2, "engT": 11, "vpa": 0.73, "newPct": 40.8, "events": 110, "keyEvents": 0, "pageType": "Task"}, {"name": "Our leading sectors", "path": "/business-and-investment/invest-in-stirling/our-leading-sectors", "cat": "Invest in Stirling", "views": 1, "active": 1, "newUsers": 0, "returning": 1, "retPct": 100.0, "engT": 2, "vpa": 1.0, "newPct": 0.0, "events": 3, "keyEvents": 0, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 49, "active": 44, "newUsers": 10, "returning": 34, "retPct": 77.3, "engT": 33, "vpa": 1.11, "newPct": 22.7, "events": 141, "keyEvents": 0, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 6, "active": 4, "newUsers": 2, "returning": 2, "retPct": 50.0, "engT": 6, "vpa": 1.5, "newPct": 50.0, "events": 21, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 206, "active": 168, "newUsers": 42, "returning": 126, "retPct": 75.0, "engT": 23, "vpa": 1.23, "newPct": 25.0, "events": 601, "keyEvents": 1, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 87, "active": 71, "newUsers": 10, "returning": 61, "retPct": 85.9, "engT": 37, "vpa": 1.23, "newPct": 14.1, "events": 265, "keyEvents": 1, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 347, "active": 253, "newUsers": 89, "returning": 164, "retPct": 64.8, "engT": 51, "vpa": 1.37, "newPct": 35.2, "events": 1243, "keyEvents": 0, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 102, "active": 82, "newUsers": 16, "returning": 66, "retPct": 80.5, "engT": 52, "vpa": 1.24, "newPct": 19.5, "events": 314, "keyEvents": 7, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 35, "active": 36, "newUsers": 7, "returning": 29, "retPct": 80.6, "engT": 54, "vpa": 0.97, "newPct": 19.4, "events": 97, "keyEvents": 0, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 393, "active": 308, "newUsers": 95, "returning": 213, "retPct": 69.2, "engT": 41, "vpa": 1.28, "newPct": 30.8, "events": 1278, "keyEvents": 3, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 144, "active": 114, "newUsers": 18, "returning": 96, "retPct": 84.2, "engT": 48, "vpa": 1.26, "newPct": 15.8, "events": 434, "keyEvents": 3, "pageType": "Task"}], "Mar": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 165, "active": 151, "newUsers": 22, "returning": 129, "retPct": 85.4, "engT": 19, "vpa": 1.09, "newPct": 14.6, "events": 461, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 172, "active": 154, "newUsers": 55, "returning": 99, "retPct": 64.3, "engT": 24, "vpa": 1.12, "newPct": 35.7, "events": 505, "keyEvents": 3, "pageType": "Hub"}, {"name": "Business and investment concierge", "path": "/business-and-investment/business-support-guide/business-and-investment-concierge", "cat": "Business Support", "views": 51, "active": 42, "newUsers": 10, "returning": 32, "retPct": 76.2, "engT": 18, "vpa": 1.21, "newPct": 23.8, "events": 145, "keyEvents": 3, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 64, "active": 61, "newUsers": 10, "returning": 51, "retPct": 83.6, "engT": 26, "vpa": 1.05, "newPct": 16.4, "events": 179, "keyEvents": 0, "pageType": "Task"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 18, "active": 16, "newUsers": 1, "returning": 15, "retPct": 93.8, "engT": 26, "vpa": 1.12, "newPct": 6.2, "events": 45, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 1, "active": 2, "newUsers": 1, "returning": 1, "retPct": 50.0, "engT": 2, "vpa": 0.5, "newPct": 50.0, "events": 6, "keyEvents": 0, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 33, "active": 37, "newUsers": 10, "returning": 27, "retPct": 73.0, "engT": 20, "vpa": 0.89, "newPct": 27.0, "events": 96, "keyEvents": 0, "pageType": "Hub"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 59, "active": 56, "newUsers": 16, "returning": 40, "retPct": 71.4, "engT": 16, "vpa": 1.05, "newPct": 28.6, "events": 172, "keyEvents": 0, "pageType": "Hub"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 8, "active": 7, "newUsers": 3, "returning": 4, "retPct": 57.1, "engT": 6, "vpa": 1.14, "newPct": 42.9, "events": 27, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 33, "active": 32, "newUsers": 7, "returning": 25, "retPct": 78.1, "engT": 24, "vpa": 1.03, "newPct": 21.9, "events": 103, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 365, "active": 263, "newUsers": 99, "returning": 164, "retPct": 62.4, "engT": 43, "vpa": 1.39, "newPct": 37.6, "events": 1108, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 36, "active": 43, "newUsers": 13, "returning": 30, "retPct": 69.8, "engT": 11, "vpa": 0.84, "newPct": 30.2, "events": 113, "keyEvents": 3, "pageType": "Task"}, {"name": "Our leading sectors", "path": "/business-and-investment/invest-in-stirling/our-leading-sectors", "cat": "Invest in Stirling", "views": 93, "active": 61, "newUsers": 12, "returning": 49, "retPct": 80.3, "engT": 77, "vpa": 1.52, "newPct": 19.7, "events": 259, "keyEvents": 0, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 42, "active": 39, "newUsers": 9, "returning": 30, "retPct": 76.9, "engT": 12, "vpa": 1.08, "newPct": 23.1, "events": 128, "keyEvents": 0, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 3, "active": 3, "newUsers": 3, "returning": 0, "retPct": 0.0, "engT": 0, "vpa": 1.0, "newPct": 100.0, "events": 9, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 208, "active": 163, "newUsers": 20, "returning": 143, "retPct": 87.7, "engT": 34, "vpa": 1.28, "newPct": 12.3, "events": 597, "keyEvents": 2, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 81, "active": 70, "newUsers": 15, "returning": 55, "retPct": 78.6, "engT": 23, "vpa": 1.16, "newPct": 21.4, "events": 273, "keyEvents": 0, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 345, "active": 235, "newUsers": 85, "returning": 150, "retPct": 63.8, "engT": 32, "vpa": 1.47, "newPct": 36.2, "events": 1199, "keyEvents": 2, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 81, "active": 70, "newUsers": 9, "returning": 61, "retPct": 87.1, "engT": 57, "vpa": 1.16, "newPct": 12.9, "events": 240, "keyEvents": 1, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 43, "active": 46, "newUsers": 7, "returning": 39, "retPct": 84.8, "engT": 33, "vpa": 0.93, "newPct": 15.2, "events": 132, "keyEvents": 1, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 423, "active": 295, "newUsers": 104, "returning": 191, "retPct": 64.7, "engT": 57, "vpa": 1.43, "newPct": 35.3, "events": 1333, "keyEvents": 6, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 146, "active": 122, "newUsers": 26, "returning": 96, "retPct": 78.7, "engT": 36, "vpa": 1.2, "newPct": 21.3, "events": 437, "keyEvents": 7, "pageType": "Task"}], "Apr": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 153, "active": 136, "newUsers": 18, "returning": 118, "retPct": 86.8, "engT": 19, "vpa": 1.12, "newPct": 13.2, "events": 426, "keyEvents": 3, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 143, "active": 118, "newUsers": 26, "returning": 92, "retPct": 78.0, "engT": 24, "vpa": 1.21, "newPct": 22.0, "events": 396, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business and investment concierge", "path": "/business-and-investment/business-support-guide/business-and-investment-concierge", "cat": "Business Support", "views": 21, "active": 22, "newUsers": 1, "returning": 21, "retPct": 95.5, "engT": 55, "vpa": 0.95, "newPct": 4.5, "events": 59, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 82, "active": 73, "newUsers": 16, "returning": 57, "retPct": 78.1, "engT": 25, "vpa": 1.12, "newPct": 21.9, "events": 260, "keyEvents": 3, "pageType": "Task"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 17, "active": 13, "newUsers": 4, "returning": 9, "retPct": 69.2, "engT": 33, "vpa": 1.31, "newPct": 30.8, "events": 38, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 1, "active": 1, "newUsers": 1, "returning": 0, "retPct": 0.0, "engT": 16, "vpa": 1.0, "newPct": 100.0, "events": 5, "keyEvents": 0, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 24, "active": 32, "newUsers": 8, "returning": 24, "retPct": 75.0, "engT": 20, "vpa": 0.75, "newPct": 25.0, "events": 70, "keyEvents": 1, "pageType": "Hub"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 88, "active": 67, "newUsers": 22, "returning": 45, "retPct": 67.2, "engT": 27, "vpa": 1.31, "newPct": 32.8, "events": 269, "keyEvents": 0, "pageType": "Hub"}, {"name": "Community & economic profile", "path": "/business-and-investment/data-and-business-insights/community-and-economic-profile", "cat": "Data & Insights", "views": 2, "active": 2, "newUsers": 1, "returning": 1, "retPct": 50.0, "engT": 15, "vpa": 1.0, "newPct": 50.0, "events": 8, "keyEvents": 0, "pageType": "Task"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 24, "active": 29, "newUsers": 3, "returning": 26, "retPct": 89.7, "engT": 19, "vpa": 0.83, "newPct": 10.3, "events": 73, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 98, "active": 87, "newUsers": 18, "returning": 69, "retPct": 79.3, "engT": 27, "vpa": 1.13, "newPct": 20.7, "events": 306, "keyEvents": 7, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 42, "active": 53, "newUsers": 17, "returning": 36, "retPct": 67.9, "engT": 18, "vpa": 0.79, "newPct": 32.1, "events": 141, "keyEvents": 1, "pageType": "Task"}, {"name": "Our leading sectors", "path": "/business-and-investment/invest-in-stirling/our-leading-sectors", "cat": "Invest in Stirling", "views": 23, "active": 17, "newUsers": 2, "returning": 15, "retPct": 88.2, "engT": 24, "vpa": 1.35, "newPct": 11.8, "events": 60, "keyEvents": 0, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 47, "active": 48, "newUsers": 17, "returning": 31, "retPct": 64.6, "engT": 53, "vpa": 0.98, "newPct": 35.4, "events": 156, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 182, "active": 130, "newUsers": 22, "returning": 108, "retPct": 83.1, "engT": 27, "vpa": 1.4, "newPct": 16.9, "events": 511, "keyEvents": 0, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 92, "active": 78, "newUsers": 15, "returning": 63, "retPct": 80.8, "engT": 33, "vpa": 1.18, "newPct": 19.2, "events": 284, "keyEvents": 1, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 312, "active": 243, "newUsers": 92, "returning": 151, "retPct": 62.1, "engT": 29, "vpa": 1.28, "newPct": 37.9, "events": 1182, "keyEvents": 3, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 99, "active": 75, "newUsers": 13, "returning": 62, "retPct": 82.7, "engT": 66, "vpa": 1.32, "newPct": 17.3, "events": 282, "keyEvents": 3, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 36, "active": 38, "newUsers": 4, "returning": 34, "retPct": 89.5, "engT": 39, "vpa": 0.95, "newPct": 10.5, "events": 105, "keyEvents": 0, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 466, "active": 287, "newUsers": 88, "returning": 199, "retPct": 69.3, "engT": 52, "vpa": 1.62, "newPct": 30.7, "events": 1432, "keyEvents": 3, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 148, "active": 116, "newUsers": 25, "returning": 91, "retPct": 78.4, "engT": 37, "vpa": 1.28, "newPct": 21.6, "events": 432, "keyEvents": 8, "pageType": "Task"}], "May": [{"name": "Business & Investment (landing)", "path": "/business-and-investment", "cat": "Top-level / Landing", "views": 217, "active": 132, "newUsers": 16, "returning": 116, "retPct": 87.9, "engT": 26, "vpa": 1.64, "newPct": 12.1, "events": 600, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support guide", "path": "/business-and-investment/business-support-guide", "cat": "Business Support", "views": 174, "active": 115, "newUsers": 27, "returning": 88, "retPct": 76.5, "engT": 24, "vpa": 1.51, "newPct": 23.5, "events": 494, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business and investment concierge", "path": "/business-and-investment/business-support-guide/business-and-investment-concierge", "cat": "Business Support", "views": 20, "active": 17, "newUsers": 3, "returning": 14, "retPct": 82.4, "engT": 13, "vpa": 1.18, "newPct": 17.6, "events": 55, "keyEvents": 1, "pageType": "Hub"}, {"name": "Business support", "path": "/business-and-investment/business-support-guide/business-support", "cat": "Business Support", "views": 82, "active": 65, "newUsers": 12, "returning": 53, "retPct": 81.5, "engT": 36, "vpa": 1.26, "newPct": 18.5, "events": 248, "keyEvents": 0, "pageType": "Task"}, {"name": "Tourism & destination marketing", "path": "/business-and-investment/business-support-guide/tourism-and-destination-marketing", "cat": "Business Support", "views": 29, "active": 20, "newUsers": 2, "returning": 18, "retPct": 90.0, "engT": 55, "vpa": 1.45, "newPct": 10.0, "events": 80, "keyEvents": 0, "pageType": "Task"}, {"name": "Select business type", "path": "/business-and-investment/business/starting-a-business/select-business-type", "cat": "Top-level / Landing", "views": 4, "active": 4, "newUsers": 4, "returning": 0, "retPct": 0.0, "engT": 10, "vpa": 1.0, "newPct": 100.0, "events": 18, "keyEvents": 0, "pageType": "Task"}, {"name": "Community grants program", "path": "/business-and-investment/community-grants-program", "cat": "Top-level / Landing", "views": 27, "active": 33, "newUsers": 13, "returning": 20, "retPct": 60.6, "engT": 13, "vpa": 0.82, "newPct": 39.4, "events": 80, "keyEvents": 0, "pageType": "Hub"}, {"name": "Data & Business Insights", "path": "/business-and-investment/data-and-business-insights", "cat": "Data & Insights", "views": 105, "active": 70, "newUsers": 17, "returning": 53, "retPct": 75.7, "engT": 22, "vpa": 1.5, "newPct": 24.3, "events": 319, "keyEvents": 0, "pageType": "Hub"}, {"name": "Economic strategies & initiatives", "path": "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives", "cat": "Data & Insights", "views": 36, "active": 29, "newUsers": 2, "returning": 27, "retPct": 93.1, "engT": 33, "vpa": 1.24, "newPct": 6.9, "events": 103, "keyEvents": 0, "pageType": "Task"}, {"name": "Invest in Stirling", "path": "/business-and-investment/invest-in-stirling", "cat": "Invest in Stirling", "views": 114, "active": 86, "newUsers": 17, "returning": 69, "retPct": 80.2, "engT": 34, "vpa": 1.33, "newPct": 19.8, "events": 349, "keyEvents": 3, "pageType": "Hub"}, {"name": "Business events", "path": "/business-and-investment/invest-in-stirling/business-events", "cat": "Invest in Stirling", "views": 32, "active": 42, "newUsers": 10, "returning": 32, "retPct": 76.2, "engT": 22, "vpa": 0.76, "newPct": 23.8, "events": 101, "keyEvents": 0, "pageType": "Task"}, {"name": "Our leading sectors", "path": "/business-and-investment/invest-in-stirling/our-leading-sectors", "cat": "Invest in Stirling", "views": 16, "active": 15, "newUsers": 4, "returning": 11, "retPct": 73.3, "engT": 30, "vpa": 1.07, "newPct": 26.7, "events": 46, "keyEvents": 0, "pageType": "Task"}, {"name": "Sales & leasing opportunities", "path": "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities", "cat": "Invest in Stirling", "views": 63, "active": 50, "newUsers": 13, "returning": 37, "retPct": 74.0, "engT": 36, "vpa": 1.26, "newPct": 26.0, "events": 204, "keyEvents": 0, "pageType": "Task"}, {"name": "Community and economic profile", "path": "/business-and-investment/investing-in-stirling/community-and-economic-profile", "cat": "Top-level / Landing", "views": 10, "active": 10, "newUsers": 8, "returning": 2, "retPct": 20.0, "engT": 12, "vpa": 1.0, "newPct": 80.0, "events": 41, "keyEvents": 0, "pageType": "Task"}, {"name": "Operating a Business", "path": "/business-and-investment/operating-a-business", "cat": "Operating a Business", "views": 274, "active": 148, "newUsers": 25, "returning": 123, "retPct": 83.1, "engT": 31, "vpa": 1.85, "newPct": 16.9, "events": 800, "keyEvents": 3, "pageType": "Hub"}, {"name": "Doing business with the City", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city", "cat": "Operating a Business", "views": 121, "active": 80, "newUsers": 15, "returning": 65, "retPct": 81.2, "engT": 28, "vpa": 1.51, "newPct": 18.8, "events": 351, "keyEvents": 1, "pageType": "Hub"}, {"name": "Tender register", "path": "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register", "cat": "Operating a Business", "views": 286, "active": 227, "newUsers": 85, "returning": 142, "retPct": 62.6, "engT": 45, "vpa": 1.26, "newPct": 37.4, "events": 1055, "keyEvents": 1, "pageType": "Task"}, {"name": "Finding the right approvals", "path": "/business-and-investment/operating-a-business/finding-the-right-business-approvals", "cat": "Operating a Business", "views": 108, "active": 78, "newUsers": 9, "returning": 69, "retPct": 88.5, "engT": 41, "vpa": 1.38, "newPct": 11.5, "events": 320, "keyEvents": 1, "pageType": "Task"}, {"name": "Footpath trading & activation permit", "path": "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit", "cat": "Operating a Business", "views": 45, "active": 48, "newUsers": 8, "returning": 40, "retPct": 83.3, "engT": 33, "vpa": 0.94, "newPct": 16.7, "events": 143, "keyEvents": 0, "pageType": "Task"}, {"name": "Health approvals", "path": "/business-and-investment/operating-a-business/health-approval", "cat": "Operating a Business", "views": 504, "active": 312, "newUsers": 121, "returning": 191, "retPct": 61.2, "engT": 52, "vpa": 1.62, "newPct": 38.8, "events": 1597, "keyEvents": 5, "pageType": "Task"}, {"name": "Starting your business", "path": "/business-and-investment/operating-a-business/starting-your-business", "cat": "Operating a Business", "views": 177, "active": 116, "newUsers": 27, "returning": 89, "retPct": 76.7, "engT": 40, "vpa": 1.53, "newPct": 23.3, "events": 548, "keyEvents": 3, "pageType": "Task"}]}, "trend": [{"month": "Dec", "views": 1424, "active": 1188, "newUsers": 386, "engT": 30}, {"month": "Jan", "views": 2126, "active": 1667, "newUsers": 427, "engT": 34}, {"month": "Feb", "views": 2240, "active": 1834, "newUsers": 523, "engT": 33}, {"month": "Mar", "views": 2470, "active": 1968, "newUsers": 537, "engT": 36}, {"month": "Apr", "views": 2100, "active": 1665, "newUsers": 413, "engT": 34}, {"month": "May", "views": 2444, "active": 1697, "newUsers": 438, "engT": 36}], "pageTrend": {"/business-and-investment": {"name": "Business & Investment (landing)", "cat": "Top-level / Landing", "series": {"Dec": 105, "Jan": 213, "Feb": 161, "Mar": 165, "Apr": 153, "May": 217}}, "/business-and-investment/business-support-guide": {"name": "Business support guide", "cat": "Business Support", "series": {"Dec": 104, "Jan": 212, "Feb": 197, "Mar": 172, "Apr": 143, "May": 174}}, "/business-and-investment/business-support-guide/business-support": {"name": "Business support", "cat": "Business Support", "series": {"Dec": 70, "Jan": 112, "Feb": 90, "Mar": 64, "Apr": 82, "May": 82}}, "/business-and-investment/business/starting-a-business/select-business-type": {"name": "Select business type", "cat": "Top-level / Landing", "series": {"Dec": 2, "Jan": 4, "Feb": 4, "Mar": 1, "Apr": 1, "May": 4}}, "/business-and-investment/data-and-business-insights": {"name": "Data & Business Insights", "cat": "Data & Insights", "series": {"Dec": 49, "Jan": 98, "Feb": 88, "Mar": 59, "Apr": 88, "May": 105}}, "/business-and-investment/data-and-business-insights/community-and-economic-profile": {"name": "Community & economic profile", "cat": "Data & Insights", "series": {"Dec": 46, "Jan": 45, "Feb": 78, "Mar": 8, "Apr": 2}}, "/business-and-investment/data-and-business-insights/economic-strategies-and-initiatives": {"name": "Economic strategies & initiatives", "cat": "Data & Insights", "series": {"Dec": 11, "Jan": 14, "Feb": 34, "Mar": 33, "Apr": 24, "May": 36}}, "/business-and-investment/invest-in-stirling": {"name": "Invest in Stirling", "cat": "Invest in Stirling", "series": {"Dec": 49, "Jan": 107, "Feb": 115, "Mar": 365, "Apr": 98, "May": 114}}, "/business-and-investment/invest-in-stirling/business-events": {"name": "Business events", "cat": "Invest in Stirling", "series": {"Dec": 15, "Jan": 34, "Feb": 36, "Mar": 36, "Apr": 42, "May": 32}}, "/business-and-investment/invest-in-stirling/sales-and-leasing-opportunities": {"name": "Sales & leasing opportunities", "cat": "Invest in Stirling", "series": {"Dec": 50, "Jan": 58, "Feb": 49, "Mar": 42, "Apr": 47, "May": 63}}, "/business-and-investment/investing-in-stirling/community-and-economic-profile": {"name": "Community and economic profile", "cat": "Top-level / Landing", "series": {"Dec": 1, "Jan": 4, "Feb": 6, "Mar": 3, "May": 10}}, "/business-and-investment/investing-in-stirling/economic-strategies-and-initiatives": {"name": "Economic strategies and initiatives", "cat": "Top-level / Landing", "series": {"Dec": 4, "Jan": 1}}, "/business-and-investment/operating-a-business": {"name": "Operating a Business", "cat": "Operating a Business", "series": {"Dec": 103, "Jan": 219, "Feb": 206, "Mar": 208, "Apr": 182, "May": 274}}, "/business-and-investment/operating-a-business/doing-business-with-the-city": {"name": "Doing business with the City", "cat": "Operating a Business", "series": {"Dec": 56, "Jan": 64, "Feb": 87, "Mar": 81, "Apr": 92, "May": 121}}, "/business-and-investment/operating-a-business/doing-business-with-the-city/tender-register": {"name": "Tender register", "cat": "Operating a Business", "series": {"Dec": 217, "Jan": 237, "Feb": 347, "Mar": 345, "Apr": 312, "May": 286}}, "/business-and-investment/operating-a-business/finding-the-right-business-approvals": {"name": "Finding the right approvals", "cat": "Operating a Business", "series": {"Dec": 35, "Jan": 74, "Feb": 102, "Mar": 81, "Apr": 99, "May": 108}}, "/business-and-investment/operating-a-business/footpath-trading-and-activation-permit": {"name": "Footpath trading & activation permit", "cat": "Operating a Business", "series": {"Dec": 24, "Jan": 24, "Feb": 35, "Mar": 43, "Apr": 36, "May": 45}}, "/business-and-investment/operating-a-business/health-approval": {"name": "Health approvals", "cat": "Operating a Business", "series": {"Dec": 351, "Jan": 390, "Feb": 393, "Mar": 423, "Apr": 466, "May": 504}}, "/business-and-investment/operating-a-business/starting-your-business": {"name": "Starting your business", "cat": "Operating a Business", "series": {"Dec": 132, "Jan": 169, "Feb": 144, "Mar": 146, "Apr": 148, "May": 177}}, "/business-and-investment/business-support-guide/tourism-and-destination-marketing": {"name": "Tourism & destination marketing", "cat": "Business Support", "series": {"Jan": 13, "Feb": 19, "Mar": 18, "Apr": 17, "May": 29}}, "/business-and-investment/community-grants-program": {"name": "Community grants program", "cat": "Top-level / Landing", "series": {"Jan": 34, "Feb": 42, "Mar": 33, "Apr": 24, "May": 27}}, "/business-and-investment/business-support-guide/business-and-investment-concierge": {"name": "Business and investment concierge", "cat": "Business Support", "series": {"Feb": 6, "Mar": 51, "Apr": 21, "May": 20}}, "/business-and-investment/invest-in-stirling/our-leading-sectors": {"name": "Our leading sectors", "cat": "Invest in Stirling", "series": {"Feb": 1, "Mar": 93, "Apr": 23, "May": 16}}}, "monthOrder": ["Dec", "Jan", "Feb", "Mar", "Apr", "May"], "meta": {"period": "Dec 2025 \u2013 May 2026", "keptPages": 23}};
+const ALLPAGES=DATA.pages, T0=DATA.totals, CH=DATA.channels, BR=DATA.browsers, GEO=DATA.geography, META=DATA.meta;
+const MONTHLY=DATA.monthly, TREND=DATA.trend, PAGETREND=DATA.pageTrend, MORDER=DATA.monthOrder;
+
+const CATHEX={"Operating a Business":"#f08a24","Business Support":"#e8467f",
+  "Invest in Stirling":"#7b78d6","Data & Insights":"#7bbf8f","Top-level / Landing":"#6fb3d6"};
+const HUB_BADGE='<span class="hubbadge">nav hub</span>';
+const PALETTE=["#f08a24","#e8467f","#7b78d6","#7bbf8f","#6fb3d6","#62c4b3","#f5b14e","#c98bc4","#9a96e0","#a7b06a"];
+const BOT_CITIES=["The Dalles","Stockholm","Ashburn","Alta","Forbes"];
+
+let selMonths=[...DATA.monthOrder], pageSel=[], view="pages", metric="views", sortKey="views", sortDir=-1, q="", catf="", pfQuery="", trendMetric="views";
+function isAllMonths(){return selMonths.length===MORDER.length;}
+function selOrdered(){return MORDER.filter(m=>selMonths.includes(m));}
+function periodText(){return isAllMonths()?'Dec 2025 – May 2026':(selOrdered().length===1?selOrdered()[0]+(selOrdered()[0]==='Dec'?' 2025':' 2026'):selOrdered()[0]+'–'+selOrdered()[selOrdered().length-1]);}
+function mergeMonths(){
+  if(isAllMonths()) return ALLPAGES;
+  const ms=selOrdered(),map={};
+  ms.forEach(m=>MONTHLY[m].forEach(p=>{const a=map[p.path]||(map[p.path]={name:p.name,path:p.path,cat:p.cat,views:0,active:0,newUsers:0,events:0,keyEvents:0,ew:0});
+    a.views+=p.views;a.active+=p.active;a.newUsers+=p.newUsers;a.events+=p.events;a.keyEvents+=p.keyEvents;a.ew+=p.engT*p.active;}));
+  return Object.values(map).map(a=>({name:a.name,path:a.path,cat:a.cat,views:a.views,active:a.active,newUsers:a.newUsers,
+    returning:Math.max(a.active-a.newUsers,0),retPct:a.active?Math.round(1000*Math.max(a.active-a.newUsers,0)/a.active)/10:0,
+    engT:a.active?Math.round(a.ew/a.active):0,vpa:a.active?Math.round(100*a.views/a.active)/100:0,
+    newPct:a.active?Math.round(1000*a.newUsers/a.active)/10:0,events:a.events,keyEvents:a.keyEvents})).sort((x,y)=>y.views-x.views);
+}
+let MPAGES=ALLPAGES;
+const tip=document.getElementById('tip');
+const fmt=n=>Math.round(n).toLocaleString('en-AU');
+const secs=s=>{const m=Math.floor(s/60),x=Math.round(s%60);return m>0?(m+"m "+x+"s"):(x+"s")};
+
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;moveTip(e);}
+function moveTip(e){tip.style.left=Math.min(e.clientX+14,window.innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px';}
+function hideTip(){tip.style.opacity=0;}
+
+function totalsFromPages(rows){
+  let v=0,au=0,nu=0,tw=0,ev=0,ke=0,ss=0,hasS=false;
+  rows.forEach(p=>{v+=p.views;au+=p.active;nu+=p.newUsers;tw+=p.engT*p.active;ev+=p.events;ke+=p.keyEvents;if(p.sessions!=null){ss+=p.sessions;hasS=true;}});
+  const t={views:v,active:au,newUsers:nu,returning:Math.max(au-nu,0),
+    newPct:au?Math.round(1000*nu/au)/10:0,retPct:au?Math.round(1000*Math.max(au-nu,0)/au)/10:0,
+    engT:au?Math.round(tw/au):0,vpa:au?Math.round(100*v/au)/100:0,events:ev,keyEvents:ke};
+  if(hasS)t.sessions=ss;
+  return t;
+}
+function PG(){return pageSel.length?MPAGES.filter(p=>pageSel.includes(p.path)):MPAGES;}
+function ST(){return (isAllMonths()&&!pageSel.length)?T0:totalsFromPages(PG());}
+
+/* ---------- KPIs ---------- */
+function kpis(){
+  const T=ST();
+  const cards=[
+    ['Page views',fmt(T.views),periodText(),'var(--orange)'],
+    ['Active users',fmt(T.active),`${T.vpa} views / user`,'var(--peri)'],
+    ['New-user share',T.newPct+'%',`${fmt(T.newUsers)} new · ${fmt(T.returning)} returning`,'var(--magenta)'],
+    ['Avg engagement',secs(T.engT),'time per active user','var(--sage)'],
+    (T.engRate!=null?['Engagement rate',T.engRate+'%',`${fmt(T.sessions)} sessions`,'var(--blue)']:['Key events',fmt(T.keyEvents),`engagement rate is period-only`,'var(--blue)']),
+    ['Pages',fmt(PG().length),pageSel.length?'in selection':'tracked','var(--teal)'],
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(c=>
+    `<div class="kpi" style="--accent:${c[3]}"><div class="lab">${c[0]}</div><div class="val">${c[1]}</div><div class="meta">${c[2]}</div></div>`).join('');
+}
+
+/* ---------- Bars ---------- */
+const ML={views:'Views',active:'Active users',engT:'Avg engagement time',newUsers:'New users',vpa:'Views per user'};
+function valFmt(x,m){return m==='engT'?secs(x[m]):m==='vpa'?x[m]:fmt(x[m]);}
+function bars(){
+  const r=[...PG()].sort((a,b)=>b[metric]-a[metric]).slice(0,10);
+  const max=Math.max(...r.map(x=>x[metric]))||1;
+  document.getElementById('barHint').textContent=`Top ${r.length} pages by ${ML[metric].toLowerCase()} · ${periodText()}`;
+  document.getElementById('bars').innerHTML=r.map(x=>{
+    const w=Math.max(2,100*x[metric]/max);
+    const hub=x.pageType==='Hub';
+    return `<div class="bar${hub?' is-hub':''}" data-p="${x.path}"><div class="nm" title="${x.name}">${x.name}${hub?HUB_BADGE:''}</div>
+      <div class="track"><div class="fill" style="width:${w}%;background:${CATHEX[x.cat]}"></div></div>
+      <div class="v">${valFmt(x,metric)}</div></div>`;}).join('');
+  document.querySelectorAll('#bars .bar').forEach(el=>{const p=PG().find(z=>z.path===el.dataset.p);
+    el.onmousemove=e=>showTip(e,`<b>${p.name}</b><br>${fmt(p.views)} views · ${fmt(p.active)} active users<br>${secs(p.engT)} engagement · ${p.newPct}% new`);
+    el.onmouseleave=hideTip;});
+}
+
+/* ---------- Donut helper ---------- */
+function drawDonut(svgId,legId,entries,center){
+  const tot=entries.reduce((a,b)=>a+b.v,0);
+  let a0=-Math.PI/2;const cx=90,cy=90,R=78,r0=46;let paths='';
+  entries.forEach(e=>{const ang=e.v/tot*Math.PI*2,a1=a0+ang;
+    const lx=Math.cos(a0)*R+cx,ly=Math.sin(a0)*R+cy,ex=Math.cos(a1)*R+cx,ey=Math.sin(a1)*R+cy;
+    const lix=Math.cos(a1)*r0+cx,liy=Math.sin(a1)*r0+cy,lsx=Math.cos(a0)*r0+cx,lsy=Math.sin(a0)*r0+cy;
+    const large=ang>Math.PI?1:0;
+    paths+=`<path d="M${lx} ${ly} A${R} ${R} 0 ${large} 1 ${ex} ${ey} L${lix} ${liy} A${r0} ${r0} 0 ${large} 0 ${lsx} ${lsy} Z" fill="${e.c}" stroke="#fffdf7" stroke-width="2"></path>`;
+    a0=a1;});
+  document.getElementById(svgId).innerHTML=paths+`<text x="90" y="90" text-anchor="middle" dominant-baseline="middle" font-family="Fraunces" font-size="19" font-weight="600" fill="#10211f">${center}</text>`;
+  document.getElementById(legId).innerHTML=entries.map(e=>
+    `<div class="legrow"><span class="dot" style="background:${e.c}"></span><span class="ln">${e.n}</span><span class="lv">${fmt(e.v)}</span><span class="lp">${Math.round(100*e.v/tot)}%</span></div>`).join('');
+}
+function donut(){
+  const by={};PG().forEach(x=>by[x.cat]=(by[x.cat]||0)+x.views);
+  const entries=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({n:k,v,c:CATHEX[k]}));
+  drawDonut('donut','donutLeg',entries,fmt(entries.reduce((a,b)=>a+b.v,0)));
+}
+
+/* ---------- Scatter ---------- */
+function scatter(){
+  const r=PG().filter(x=>x.views>=10);
+  const W=700,H=360,pad=48;
+  const maxV=Math.max(...r.map(x=>x.views)),maxD=Math.max(...r.map(x=>x.engT))||1;
+  const sx=v=>pad+(v/maxV)*(W-pad-20),sy=d=>H-pad-(d/maxD)*(H-pad-20);
+  let g='';
+  g+=`<line x1="${pad}" y1="${H-pad}" x2="${W-10}" y2="${H-pad}" stroke="#dcd6c4"/>`;
+  g+=`<line x1="${pad}" y1="20" x2="${pad}" y2="${H-pad}" stroke="#dcd6c4"/>`;
+  for(let i=1;i<=4;i++){const y=20+(H-pad-20)*i/4;g+=`<line x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}" stroke="#ece5d4" stroke-dasharray="3 4"/>`;}
+  g+=`<text x="${(W+pad)/2}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6c7672">Views →</text>`;
+  g+=`<text transform="translate(16,${H/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="#6c7672">Avg engagement time →</text>`;
+  const mx=sx(maxV*0.4),my=sy(maxD*0.5);
+  g+=`<line x1="${mx}" y1="20" x2="${mx}" y2="${H-pad}" stroke="#d8553f" stroke-dasharray="4 4" opacity=".35"/>`;
+  g+=`<line x1="${pad}" y1="${my}" x2="${W-10}" y2="${my}" stroke="#d8553f" stroke-dasharray="4 4" opacity=".35"/>`;
+  g+=`<text x="${W-14}" y="34" text-anchor="end" font-size="10" fill="#c0492f" font-weight="700">PRIORITY ⬈</text>`;
+  r.forEach(x=>{const rad=6+Math.sqrt(x.active)/3.5;
+    g+=`<circle class="pt" data-p="${x.path}" cx="${sx(x.views)}" cy="${sy(x.engT)}" r="${rad}" fill="${CATHEX[x.cat]}" fill-opacity=".72" stroke="${CATHEX[x.cat]}" stroke-width="1.5"/>`;});
+  const svg=document.getElementById('scatter');svg.innerHTML=g;
+  svg.querySelectorAll('.pt').forEach(c=>{const p=r.find(z=>z.path===c.dataset.p);
+    c.onmousemove=e=>showTip(e,`<b>${p.name}</b><br>${fmt(p.views)} views · ${fmt(p.active)} active<br>${secs(p.engT)} engagement`);
+    c.onmouseleave=hideTip;c.style.cursor='pointer';});
+}
+
+/* ---------- Diverging: new-user share ---------- */
+function diverge(){
+  const avg=ST().newPct;
+  const r=PG().map(x=>({...x,delta:Math.round((x.newPct-avg)*10)/10})).sort((a,b)=>b.delta-a.delta);
+  const max=Math.max(...r.map(x=>Math.abs(x.delta)),5);
+  document.getElementById('diverge').innerHTML=r.map(x=>{
+    const half=Math.min(50,50*Math.abs(x.delta)/max),pos=x.delta>=0;
+    const style=pos?`left:50%;width:${half}%;background:linear-gradient(90deg,#7b78d6,#9a96e0)`
+                   :`right:50%;width:${half}%;background:linear-gradient(270deg,#e8467f,#f06a9a)`;
+    return `<div class="div-row"><div class="nm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${x.name}">${x.name}</div>
+      <div class="div-track"><div class="div-mid"></div><div class="div-fill" style="${style}"></div></div>
+      <div class="dv" style="color:${pos?'#7b78d6':'#e8467f'}">${x.newPct}%</div></div>`;}).join('');
+}
+
+/* ---------- Table ---------- */
+const COLS=[['name','Page'],['cat','Category'],['views','Views'],['active','Active'],['sessions','Sessions'],['engRate','Eng %'],['engT','Eng. time'],['newPct','New %'],['vpa','V/User'],['keyEvents','Key ev.']];
+function tableHead(){
+  document.querySelector('#tbl thead').innerHTML='<tr>'+COLS.map(c=>
+    `<th data-k="${c[0]}" class="${c[0]===sortKey?'sorted':''}">${c[1]}<span class="ar">${c[0]===sortKey?(sortDir<0?' ▼':' ▲'):''}</span></th>`).join('')+'</tr>';
+  document.querySelectorAll('#tbl thead th').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k;if(k===sortKey)sortDir*=-1;else{sortKey=k;sortDir=(k==='name'||k==='cat')?1:-1;}
+    tableHead();tableBody();});
+}
+function tableBody(){
+  let r=PG().filter(x=>(!catf||x.cat===catf)&&(x.name.toLowerCase().includes(q)||x.path.toLowerCase().includes(q)));
+  r.sort((a,b)=>{let X=a[sortKey],Y=b[sortKey];if(X==null)X=-1;if(Y==null)Y=-1;return (typeof X==='string'?X.localeCompare(Y):X-Y)*sortDir;});
+  document.querySelector('#tbl tbody').innerHTML=r.map(x=>{
+    const isHub=x.pageType==='Hub';
+    return `<tr><td class="pname">${x.name}${isHub?HUB_BADGE:''}<small title="${x.path}">${x.path}</small></td>
+      <td style="text-align:left"><span class="tagcat" style="background:${CATHEX[x.cat]}">${x.cat.split(' ')[0]}</span></td>
+      <td class="mono">${fmt(x.views)}</td><td class="mono">${fmt(x.active)}</td>
+      <td class="mono">${x.sessions!=null?fmt(x.sessions):'<span style="color:#bbb">—</span>'}</td>
+      <td class="mono">${x.engRate!=null?x.engRate+'%':'<span style="color:#bbb">—</span>'}</td>
+      <td class="mono">${secs(x.engT)}</td><td class="mono">${x.newPct}%</td>
+      <td class="mono">${x.vpa}</td><td class="mono">${fmt(x.keyEvents)}</td></tr>`;}).join('');
+  document.getElementById('tableCount').textContent=`${r.length} of ${PG().length} pages`;
+}
+
+/* ---------- Audience ---------- */
+function chBars(){
+  const r=CH.filter(c=>c.views>=2).slice(0,8);const max=Math.max(...r.map(x=>x.views));
+  document.getElementById('chBars').innerHTML=r.map((x,i)=>{const w=Math.max(2,100*x.views/max);
+    return `<div class="bar"><div class="nm" title="${x.name}">${x.name}</div>
+      <div class="track"><div class="fill" style="width:${w}%;background:${PALETTE[i%PALETTE.length]}"></div></div>
+      <div class="v">${fmt(x.views)}</div></div>`;}).join('');
+}
+function chDonut(){
+  const r=CH.filter(c=>c.views>=2);const main=r.slice(0,5);const rest=r.slice(5).reduce((a,b)=>a+b.views,0);
+  const entries=main.map((c,i)=>({n:c.name,v:c.views,c:PALETTE[i%PALETTE.length]}));
+  if(rest>0)entries.push({n:'Other',v:rest,c:'#b8b3a0'});
+  drawDonut('chDonut','chLeg',entries,fmt(entries.reduce((a,b)=>a+b.v,0)));
+}
+function chTable(){
+  document.querySelector('#chTbl thead').innerHTML='<tr><th style="text-align:left">Channel</th><th>Views</th><th>Share</th><th>Active users</th><th>New users</th></tr>';
+  document.querySelector('#chTbl tbody').innerHTML=CH.map(x=>
+    `<tr><td style="font-weight:600">${x.name}</td><td class="mono">${fmt(x.views)}</td>
+      <td class="mono">${x.share}%</td><td class="mono">${fmt(x.active)}</td><td class="mono">${fmt(x.newUsers)}</td></tr>`).join('');
+}
+function geoBars(){
+  const r=[...GEO].sort((a,b)=>b.views-a.views).slice(0,10);const max=Math.max(...r.map(x=>x.views));
+  document.getElementById('geoBars').innerHTML=r.map(x=>{const w=Math.max(2,100*x.views/max);
+    const bot=BOT_CITIES.includes(x.city)||x.engT===0;
+    return `<div class="bar"><div class="nm" title="${x.city}">${x.city}${bot?' ⚠':''}</div>
+      <div class="track"><div class="fill" style="width:${w}%;background:${bot?'#f5b14e':'#f08a24'}"></div></div>
+      <div class="v">${fmt(x.views)}</div></div>`;}).join('');
+}
+function brDonut(){
+  const top=[...BR].sort((a,b)=>b.active-a.active);const main=top.slice(0,5);const rest=top.slice(5).reduce((a,b)=>a+b.active,0);
+  const entries=main.map((b,i)=>({n:b.name,v:b.active,c:PALETTE[i%PALETTE.length]}));
+  if(rest>0)entries.push({n:'Other',v:rest,c:'#b8b3a0'});
+  drawDonut('brDonut','brLeg',entries,fmt(entries.reduce((a,b)=>a+b.v,0)));
+}
+
+/* ---------- Insights ---------- */
+function insights(){
+  const T=ST(),P=PG();
+  const top=[...P].sort((a,b)=>b.views-a.views),top3=top.slice(0,3);
+  const tShare=Math.round(100*top3.reduce((a,b)=>a+b.views,0)/T.views);
+  const med=arr=>{const s=[...arr].sort((a,b)=>a-b);return s[Math.floor(s.length/2)];};
+  const mv=med(P.map(x=>x.views)),mt=med(P.map(x=>x.engT));
+  const prio=[...P].filter(x=>x.views>mv&&x.engT>mt).sort((a,b)=>b.views-a.views).slice(0,3);
+  const lowEng=[...P].filter(x=>x.views>=Math.max(80,mv)).sort((a,b)=>a.engT-b.engT)[0];
+  const organic=CH.find(c=>c.name==='Organic Search'),direct=CH.find(c=>c.name==='Direct / None'),ref=CH.find(c=>c.name==='Referral');
+  const perth=GEO.find(g=>g.city==='Perth');
+  const cards=[];
+  const hubPages=P.filter(x=>x.pageType==='Hub');
+  const taskPages=P.filter(x=>x.pageType==='Task');
+  const hubV=hubPages.reduce((a,b)=>a+b.views,0);
+  const taskV=taskPages.reduce((a,b)=>a+b.views,0);
+  const topTasks=[...taskPages].sort((a,b)=>b.views-a.views).slice(0,3);
+  cards.push(['🗺️','Navigation hubs vs task pages',
+    `<span class="em">${Math.round(100*hubV/T.views)}% of views touch navigation hubs</span> — section landings like <em>Operating a Business</em>, Business support guide and Invest in Stirling that funnel visitors to deeper content. The real intent lives in the <span class="em">${Math.round(100*taskV/T.views)}% hitting task pages</span>: ${topTasks.map(t=>t.name).join(', ')}. Hub traffic is mostly click-through; optimising task pages is where the payoff is. Use the <b>Task pages only</b> button above to filter everything to content-only pages.`,'var(--c3)']);
+    cards.push(['🎯','Demand concentrates on task pages',
+    `The top three pages — <span class="em">${top3.map(t=>t.name).join(', ')}</span> — pull <span class="em">${tShare}%</span> of views. Intent is overwhelmingly transactional: approvals, tenders and support.`,'var(--teal)']);
+  if(prio.length) cards.push(['🔧','Optimisation priorities',
+    `<span class="em">${prio.map(p=>p.name).join(', ')}</span> combine above-median traffic <em>and</em> engagement time — best candidates for content review, clearer task pathways and conversion prompts.`,'var(--coral)']);
+  if(organic&&direct&&ref) cards.push(['🔎','Acquisition is search-led, attribution is leaky',
+    `<span class="em">Organic Search</span> drives <span class="em">${organic.share}%</span> of views and <span class="em">Referral</span> ${ref.share}% — strong discovery. But <span class="em">Direct / None</span> is ${direct.share}% with a very high new-user count, which usually means <span class="em">untagged campaign links</span>. Adding UTMs would reveal what's really driving that quarter of traffic.`,'var(--c3)']);
+  if(lowEng) cards.push(['📉','Watch list',
+    `<span class="em">${lowEng.name}</span> draws strong traffic (${fmt(lowEng.views)} views) but the shortest engagement of the busy pages (${secs(lowEng.engT)}). A clarity/pathway review could lift it.`,'var(--bad)']);
+  if(perth) cards.push(['📍','Audience is local, with bot noise to filter',
+    `<span class="em">Perth</span> is <span class="em">${perth.share}%</span> of views. But data-centre cities (The Dalles, Stockholm, Ashburn) with 0-second engagement add ~10% of inflated views — filter these at source so KPIs reflect real residents and businesses.`,'var(--amber)']);
+  cards.push(['🗂️','Consolidation already paying off',
+    `Duplicate and CMS-wrapper URLs were merged here (e.g. Health Approvals' two paths → <span class="em">${fmt(top[0]?top[0].views:0)} combined views</span>). Applying the same 301 redirects on the live site would clean reporting and recover SEO authority split across those URLs.`,'var(--c4)']);
+  document.getElementById('insights').innerHTML=cards.map(c=>
+    `<div class="icard" style="--accent:${c[3]}"><h3>${c[0]} ${c[1]}</h3><p>${c[2]}</p></div>`).join('');
+}
+
+/* ---------- Notes & flags ---------- */
+function periodNote(){
+  const T=ST();
+  document.getElementById('periodNote').innerHTML=`<b>Period: ${periodText()}.</b> ${fmt(T.views)} views · ${fmt(T.active)} active users · ${T.newPct}% new · ${secs(T.engT)} avg engagement across ${PG().length} pages. Tap months in the <b>Period</b> selector to build any range; the trend charts follow your selection. Source: GA4 export, Dec 2025 – May 2026.`;
+}
+function flagBox(){
+  document.getElementById('flagCount').textContent='(5)';
+  document.getElementById('flagBox').innerHTML=`<ul>
+    <li><b>Bot / data-centre traffic (~10% of views).</b> The Dalles (774), Stockholm (545), Ashburn, Alta and similar show 0-second engagement — classic crawler signature. Recommend a bot filter / IP exclusion at source.</li>
+    <li><b>"Direct / None" = 24.8% of views with an unusually high new-user count.</b> This points to untagged links (QR codes, flyers, email, paid) collapsing into Direct. Add UTM parameters so the real channel shows up.</li>
+    <li><b>"Unassigned" medium is internally inconsistent</b> (53 views but 735 active users) — a GA attribution artefact; treat that row as unreliable.</li>
+    <li><b>Now fixed in this export:</b> it includes a date dimension (powering the month filter &amp; trend) and a Sessions sheet (engagement rate &amp; sessions are back). One gap remains: sessions &amp; engagement rate aren't dated, so they show only at full Dec\u2013May period, not per month.</li>
+    <li><b>Raw paths consolidated to ${ALLPAGES.length} real pages.</b> CMS-context wrapper URLs and near-zero micro-paths are merged/excluded; duplicate health-approval &amp; support paths combined to canonical pages. The live duplicate URLs still need 301 redirects.</li>
+  </ul>`;
+}
+
+/* ---------- CSV ---------- */
+function exportCSV(){
+  if(view==='pages'){
+    const head=['Page','URL','Category','Views','ActiveUsers','NewUsers','ReturningUsers','NewPct','AvgEngagementSec','ViewsPerUser','KeyEvents'];
+    const lines=[head.join(',')].concat(PG().map(x=>['"'+x.name+'"','"'+x.path+'"','"'+x.cat+'"',x.views,x.active,x.newUsers,x.returning,x.newPct,x.engT,x.vpa,x.keyEvents].join(',')));
+    dl(lines.join('\n'),'BI_pages_DecMay.csv');
+  }else{
+    const head=['Channel','Views','SharePct','ActiveUsers','NewUsers'];
+    const lines=[head.join(',')].concat(CH.map(x=>['"'+x.name+'"',x.views,x.share,x.active,x.newUsers].join(',')));
+    dl(lines.join('\n'),'BI_channels_DecMay.csv');
+  }
+}
+function dl(t,n){const b=new Blob([t],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+
+/* ---------- page filter ---------- */
+function filterBanner(){
+  const b=document.getElementById('filterBanner'),btn=document.getElementById('pfBtn'),cnt=document.getElementById('pfCount');
+  if(pageSel.length){
+    const names=PG().sort((x,y)=>y.views-x.views).map(p=>p.name);
+    const shown=names.slice(0,4).join(', ')+(names.length>4?` +${names.length-4} more`:'');
+    b.style.display=(view==='pages')?'flex':'none';
+    b.innerHTML=`<span>Filtered to <b>${pageSel.length} page${pageSel.length>1?'s':''}</b>: ${shown}. KPIs, charts &amp; table reflect only these.</span><button class="clearlink" id="bannerClear">Clear ✕</button>`;
+    document.getElementById('bannerClear').onclick=()=>{pageSel=[];renderAll();};
+    cnt.textContent=pageSel.length;btn.classList.add('active');
+  }else{b.style.display='none';cnt.textContent='All';btn.classList.remove('active');}
+}
+function buildPageList(){
+  const list=document.getElementById('pfList');
+  const pages=[...MPAGES].sort((a,b)=>b.views-a.views)
+    .filter(p=>p.name.toLowerCase().includes(pfQuery)||p.path.toLowerCase().includes(pfQuery));
+  if(!pages.length){list.innerHTML='<div class="pf-empty">No pages match.</div>';return;}
+  list.innerHTML=pages.map(p=>`<label class="pf-item"><input type="checkbox" data-p="${p.path}" ${pageSel.includes(p.path)?'checked':''}>
+    <span class="pf-nm" title="${p.name}">${p.name}</span><span class="pf-v">${fmt(p.views)}</span></label>`).join('');
+  list.querySelectorAll('input[data-p]').forEach(cb=>cb.onchange=()=>{
+    const pth=cb.dataset.p;
+    if(cb.checked){if(!pageSel.includes(pth))pageSel=[...pageSel,pth];}else pageSel=pageSel.filter(x=>x!==pth);
+    renderAll();});
+}
+
+/* ---------- render ---------- */
+function lineChart(svgId,series,labels,valKey,fmtFn,color){
+  const W=svgId==='trendChart'?700:420,H=300,padL=52,padR=18,padT=22,padB=38;
+  const vals=series.map(s=>s[valKey]);const maxV=Math.max(...vals,1)*1.12,minV=0,n=series.length;
+  const sx=i=>padL+(n<=1?0:(i/(n-1))*(W-padL-padR)),sy=v=>H-padB-((v-minV)/(maxV-minV||1))*(H-padT-padB);
+  let g='';
+  for(let i=0;i<=4;i++){const y=padT+(H-padT-padB)*i/4,gv=maxV-(maxV-minV)*i/4;
+    g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#ece5d4" stroke-dasharray="3 4"/>`;
+    g+=`<text x="${padL-8}" y="${y+3}" text-anchor="end" font-size="10" fill="#7a756c">${fmtFn(Math.round(gv))}</text>`;}
+  labels.forEach((m,i)=>g+=`<text x="${sx(i)}" y="${H-padB+18}" text-anchor="middle" font-size="11" fill="#2e2e2e" font-weight="600">${m}</text>`);
+  let d='';series.forEach((s,i)=>{d+=(i?'L':'M')+sx(i)+' '+sy(s[valKey])+' ';});
+  g+=`<path d="${d} L${sx(n-1)} ${H-padB} L${sx(0)} ${H-padB} Z" fill="${color}" fill-opacity=".10"/>`;
+  g+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  series.forEach((s,i)=>{g+=`<circle class="tpt" data-i="${i}" cx="${sx(i)}" cy="${sy(s[valKey])}" r="4.5" fill="#fff" stroke="${color}" stroke-width="2.5"/>`;
+    g+=`<text x="${sx(i)}" y="${sy(s[valKey])-11}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#161616">${fmtFn(s[valKey])}</text>`;});
+  return g;
+}
+const TM={views:{lab:'Total views by month',f:v=>fmt(v)},active:{lab:'Active users by month',f:v=>fmt(v)},
+  newUsers:{lab:'New users by month',f:v=>fmt(v)},engT:{lab:'Avg engagement time by month',f:v=>secs(v)}};
+function trendSeries(){return selOrdered().map(m=>TREND.find(t=>t.month===m));}
+function trendChart(){
+  const meta=TM[trendMetric];document.getElementById('trendTitle').textContent=meta.lab;
+  const ser=trendSeries();
+  document.getElementById('trendChart').innerHTML=lineChart('trendChart',ser,ser.map(t=>t.month),trendMetric,meta.f,'#f08a24');
+  document.querySelectorAll('#trendChart .tpt').forEach(c=>{const t=ser[+c.dataset.i];
+    c.onmousemove=e=>showTip(e,`<b>${t.month}</b><br>${fmt(t.views)} views · ${fmt(t.active)} active<br>${fmt(t.newUsers)} new · ${secs(t.engT)} eng`);
+    c.onmouseleave=hideTip;c.style.cursor='pointer';});
+}
+function pageTrendChart(){
+  const MO=selOrdered();
+  let pool=Object.entries(PAGETREND).map(([path,v])=>({...v,path}));
+  if(pageSel.length)pool=pool.filter(p=>pageSel.includes(p.path));
+  const arr=pool.map(p=>({...p,total:MO.reduce((a,m)=>a+(p.series[m]||0),0)})).sort((a,b)=>b.total-a.total).slice(0,pageSel.length?8:6);
+  const W=420,H=300,padL=44,padR=14,padT=18,padB=36;
+  const maxV=Math.max(...arr.flatMap(p=>MO.map(m=>p.series[m]||0)),1)*1.1,n=MO.length;
+  const sx=i=>padL+(n<=1?0:(i/(n-1))*(W-padL-padR)),sy=v=>H-padB-(v/(maxV||1))*(H-padT-padB);
+  let g='';
+  for(let i=0;i<=4;i++){const y=padT+(H-padT-padB)*i/4,gv=maxV*(1-i/4);
+    g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#ece5d4" stroke-dasharray="3 4"/>`;
+    g+=`<text x="${padL-7}" y="${y+3}" text-anchor="end" font-size="9.5" fill="#7a756c">${Math.round(gv)}</text>`;}
+  MO.forEach((m,i)=>g+=`<text x="${sx(i)}" y="${H-padB+17}" text-anchor="middle" font-size="10.5" fill="#2e2e2e" font-weight="600">${m}</text>`);
+  arr.forEach((p,idx)=>{const col=PALETTE[idx%PALETTE.length];let d='';
+    MO.forEach((m,i)=>{d+=(i?'L':'M')+sx(i)+' '+sy(p.series[m]||0)+' ';});
+    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>`;
+    MO.forEach((m,i)=>{g+=`<circle cx="${sx(i)}" cy="${sy(p.series[m]||0)}" r="3" fill="${col}"/>`;});});
+  document.getElementById('pageTrendChart').innerHTML=g;
+  document.getElementById('pageTrendLeg').innerHTML=arr.map((p,idx)=>
+    `<div class="legrow"><span class="dot" style="background:${PALETTE[idx%PALETTE.length]}"></span><span class="ln">${p.name}</span><span class="lv">${fmt(p.total)}</span></div>`).join('');
+}
+function renderAll(){
+  MPAGES=mergeMonths();
+  pageSel=pageSel.filter(p=>MPAGES.some(x=>x.path===p));
+  const showTrend=(view==='pages'&&selOrdered().length>=2);
+  document.getElementById('trendWrap').style.display=showTrend?'block':'none';
+  if(showTrend){trendChart();pageTrendChart();}
+  const tn=document.getElementById('tableNote');
+  tn.innerHTML = isAllMonths()? 'Sessions &amp; engagement rate are whole-period figures (this export only provides them for Dec–May, not by month).'
+    : 'Sessions &amp; engagement rate show — for a single/partial month: the GA export only provides them for the full Dec–May period, not split by month.';
+  filterBanner();periodNote();kpis();
+  bars();donut();scatter();diverge();tableHead();tableBody();
+  chBars();chDonut();chTable();geoBars();brDonut();insights();
+  buildPageList();
+}
+
+/* ---------- wire ---------- */
+document.querySelectorAll('#viewseg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#viewseg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');view=b.dataset.v;
+  document.getElementById('pagesView').style.display=view==='pages'?'block':'none';
+  document.getElementById('audienceView').style.display=view==='audience'?'block':'none';
+  document.getElementById('pagefilter').style.display=view==='pages'?'inline-block':'none';
+  document.getElementById('trendWrap').style.display=(view==='pages'&&selOrdered().length>=2)?'block':'none';
+  if(view==='pages'&&selOrdered().length>=2){trendChart();pageTrendChart();}
+  filterBanner();
+});
+document.querySelectorAll('#metricChips .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#metricChips .chip').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');metric=b.dataset.m;bars();});
+document.getElementById('search').oninput=e=>{q=e.target.value.toLowerCase();tableBody();};
+document.getElementById('catFilter').onchange=e=>{catf=e.target.value;tableBody();};
+document.getElementById('csvbtn').onclick=exportCSV;
+document.addEventListener('mousemove',e=>{if(tip.style.opacity==1)moveTip(e);});
+(function(){const btn=document.getElementById('pfBtn'),pop=document.getElementById('pfPop');
+  btn.onclick=e=>{e.stopPropagation();const open=pop.style.display!=='none';pop.style.display=open?'none':'block';
+    if(!open){pfQuery='';document.getElementById('pfSearch').value='';buildPageList();document.getElementById('pfSearch').focus();}};
+  document.getElementById('pfSearch').oninput=e=>{pfQuery=e.target.value.toLowerCase();buildPageList();};
+  document.getElementById('pfAll').onclick=()=>{pageSel=MPAGES.map(p=>p.path);buildPageList();renderAll();};
+  document.getElementById('pfClear').onclick=()=>{pageSel=[];buildPageList();renderAll();};
+  document.addEventListener('click',e=>{if(!document.getElementById('pagefilter').contains(e.target))pop.style.display='none';});
+  pop.onclick=e=>e.stopPropagation();})();
+[...new Set(ALLPAGES.map(x=>x.cat))].forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;document.getElementById('catFilter').appendChild(o);});
+let taskOnly=false;
+document.getElementById('taskBtn').onclick=function(){
+  taskOnly=!taskOnly;this.classList.toggle('active',taskOnly);
+  pageSel=taskOnly?ALLPAGES.filter(p=>p.pageType==='Task').map(p=>p.path):[];
+  renderAll();
+};
+document.querySelectorAll('#trendChips .chip').forEach(b=>b.onclick=()=>{
+  let taskOnly=false;
+document.getElementById('taskBtn').onclick=function(){
+  taskOnly=!taskOnly;this.classList.toggle('active',taskOnly);
+  pageSel=taskOnly?ALLPAGES.filter(p=>p.pageType==='Task').map(p=>p.path):[];
+  renderAll();
+};
+document.querySelectorAll('#trendChips .chip').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');trendMetric=b.dataset.t;trendChart();});
+function buildPeriodBar(){
+  const bar=document.getElementById('periodbar');
+  bar.innerHTML='<span class="plabel">Period</span><button class="mchip allbtn" data-all="1">All</button><span class="pdiv"></span>'+
+    MORDER.map(m=>`<button class="mchip" data-m="${m}">${m}</button>`).join('');
+  const paint=()=>{bar.querySelectorAll('.mchip[data-m]').forEach(b=>b.classList.toggle('on',selMonths.includes(b.dataset.m)));
+    bar.querySelector('.allbtn').classList.toggle('on',isAllMonths());};
+  const changed=()=>{sortKey='views';sortDir=-1;q='';catf='';
+    document.getElementById('search').value='';document.getElementById('catFilter').value='';paint();renderAll();};
+  bar.querySelector('.allbtn').onclick=()=>{selMonths=[...MORDER];changed();};
+  bar.querySelectorAll('.mchip[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+    if(selMonths.includes(m)){if(selMonths.length>1)selMonths=selMonths.filter(x=>x!==m);}else selMonths=[...selMonths,m];changed();});
+  paint();
+}
+buildPeriodBar();
+flagBox();
+renderAll();
+</script>
+</body>
+</html>
